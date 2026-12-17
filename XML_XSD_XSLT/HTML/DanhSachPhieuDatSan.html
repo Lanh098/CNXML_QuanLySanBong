@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <META http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Danh sách Phiếu Đặt Sân</title>
+    <style>
+          body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; margin: 24px; color: #1f2937; background: #f8fafc; }
+          .container { max-width: 1120px; margin: 0 auto; background: #fff; padding: 26px 30px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+          .header { border-bottom: 3px solid #1b5e20; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; }
+          h1 { margin: 0; color: #1b5e20; font-size: 23px; }
+          .meta { font-size: 13px; color: #4b5563; text-align: right; }
+          table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+          th { background: #1b5e20; color: #fff; padding: 9px 10px; text-align: left; }
+          td { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
+          tr:nth-child(even) td { background: #f3f9f4; }
+          .num { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+          .center { text-align: center; }
+          .badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 11.5px; font-weight: 600; }
+          .done { background: #dcfce7; color: #166534; }
+          .playing { background: #dbeafe; color: #1e40af; }
+          .booked { background: #fef3c7; color: #92400e; }
+          .cancel { background: #fee2e2; color: #991b1b; }
+          .summary { margin-top: 16px; padding: 14px 16px; background: #ecfdf5; border-left: 4px solid #1b5e20; border-radius: 6px; font-size: 14px; }
+          .actions { margin-top: 14px; text-align: right; }
+          .btn-print { background: #1b5e20; color: #fff; border: none; padding: 8px 18px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+          @media print { body { background: #fff; margin: 0; } .container { box-shadow: none; } .actions { display: none; } }
+        </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div>
+          <h1>DANH SÁCH PHIẾU ĐẶT SÂN BÓNG</h1>
+          <div style="color:#4b5563;font-size:13px;margin-top:4px;">Tổng hợp lịch đặt sân từ dữ liệu XML (XSLT)</div>
+        </div>
+        <div class="meta">
+          <div><strong>Ngày xuất:</strong> 17/12/2026 19:11</div>
+          <div><strong>Tổng số phiếu:</strong> 15</div>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="center">Mã phiếu</th>
+            <th class="center">Mã KH</th>
+            <th class="center">Mã sân</th>
+            <th>Bắt đầu</th>
+            <th>Kết thúc</th>
+            <th class="num">Đơn giá/giờ</th>
+            <th class="num">Tiền sân</th>
+            <th class="center">Trạng thái</th>
+            <th>Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="center"><strong>#1</strong></td>
+            <td class="center">KH-1</td>
+            <td class="center">Sân #1</td>
+            <td>2026-11-20 17:00</td>
+            <td>2026-11-20 18:30</td>
+            <td class="num">220,000 đ</td>
+            <td class="num">330,000 đ</td>
+            <td class="center"><span class="badge done">Hoàn thành</span></td>
+            <td>Đội FC Cao Thắng đá giao hữu</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#2</strong></td>
+            <td class="center">KH-2</td>
+            <td class="center">Sân #6</td>
+            <td>2026-11-22 18:00</td>
+            <td>2026-11-22 19:30</td>
+            <td class="num">420,000 đ</td>
+            <td class="num">630,000 đ</td>
+            <td class="center"><span class="badge done">Hoàn thành</span></td>
+            <td>Trận giao lưu doanh nghiệp</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#3</strong></td>
+            <td class="center">KH-3</td>
+            <td class="center">Sân #2</td>
+            <td>2026-11-25 19:00</td>
+            <td>2026-11-25 20:00</td>
+            <td class="num">240,000 đ</td>
+            <td class="num">240,000 đ</td>
+            <td class="center"><span class="badge done">Hoàn thành</span></td>
+            <td>Đặt cố định tối thứ Tư</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#4</strong></td>
+            <td class="center">KH-4</td>
+            <td class="center">Sân #7</td>
+            <td>2026-11-28 16:30</td>
+            <td>2026-11-28 18:00</td>
+            <td class="num">450,000 đ</td>
+            <td class="num">675,000 đ</td>
+            <td class="center"><span class="badge done">Hoàn thành</span></td>
+            <td>Giải phong trào cuối tuần</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#5</strong></td>
+            <td class="center">KH-5</td>
+            <td class="center">Sân #4</td>
+            <td>2026-12-01 17:30</td>
+            <td>2026-12-01 19:00</td>
+            <td class="num">260,000 đ</td>
+            <td class="num">390,000 đ</td>
+            <td class="center"><span class="badge done">Hoàn thành</span></td>
+            <td>Khách quen đặt qua điện thoại</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#6</strong></td>
+            <td class="center">KH-6</td>
+            <td class="center">Sân #8</td>
+            <td>2026-12-03 18:30</td>
+            <td>2026-12-03 20:30</td>
+            <td class="num">500,000 đ</td>
+            <td class="num">1,000,000 đ</td>
+            <td class="center"><span class="badge done">Hoàn thành</span></td>
+            <td>Trận chung kết giải công ty</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#7</strong></td>
+            <td class="center">KH-7</td>
+            <td class="center">Sân #1</td>
+            <td>2026-12-05 07:00</td>
+            <td>2026-12-05 08:30</td>
+            <td class="num">220,000 đ</td>
+            <td class="num">330,000 đ</td>
+            <td class="center"><span class="badge done">Hoàn thành</span></td>
+            <td>Đá thể dục sáng thứ Bảy</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#8</strong></td>
+            <td class="center">KH-8</td>
+            <td class="center">Sân #2</td>
+            <td>2026-12-07 17:00</td>
+            <td>2026-12-07 18:30</td>
+            <td class="num">240,000 đ</td>
+            <td class="num">360,000 đ</td>
+            <td class="center"><span class="badge done">Hoàn thành</span></td>
+            <td>Đội sinh viên SPKT</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#9</strong></td>
+            <td class="center">KH-9</td>
+            <td class="center">Sân #6</td>
+            <td>2026-12-09 19:00</td>
+            <td>2026-12-09 20:30</td>
+            <td class="num">420,000 đ</td>
+            <td class="num">630,000 đ</td>
+            <td class="center"><span class="badge done">Hoàn thành</span></td>
+            <td>Đặt sân 7 buổi tối</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#10</strong></td>
+            <td class="center">KH-10</td>
+            <td class="center">Sân #7</td>
+            <td>2026-12-11 18:00</td>
+            <td>2026-12-11 19:30</td>
+            <td class="num">450,000 đ</td>
+            <td class="num">675,000 đ</td>
+            <td class="center"><span class="badge done">Hoàn thành</span></td>
+            <td>Đội FC Cẩm Lệ</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#11</strong></td>
+            <td class="center">KH-11</td>
+            <td class="center">Sân #3</td>
+            <td>2026-12-13 17:00</td>
+            <td>2026-12-13 18:30</td>
+            <td class="num">250,000 đ</td>
+            <td class="num">375,000 đ</td>
+            <td class="center"><span class="badge playing">Đang đá</span></td>
+            <td>Đang thi đấu, thanh toán sau trận</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#12</strong></td>
+            <td class="center">KH-12</td>
+            <td class="center">Sân #1</td>
+            <td>2026-12-14 17:30</td>
+            <td>2026-12-14 19:00</td>
+            <td class="num">220,000 đ</td>
+            <td class="num">330,000 đ</td>
+            <td class="center"><span class="badge booked">Đã đặt</span></td>
+            <td>Đặt trước cho tối mai</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#13</strong></td>
+            <td class="center">KH-13</td>
+            <td class="center">Sân #6</td>
+            <td>2026-12-14 18:00</td>
+            <td>2026-12-14 19:30</td>
+            <td class="num">420,000 đ</td>
+            <td class="num">630,000 đ</td>
+            <td class="center"><span class="badge booked">Đã đặt</span></td>
+            <td>Yêu cầu chuẩn bị sẵn bóng số 5</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#14</strong></td>
+            <td class="center">KH-14</td>
+            <td class="center">Sân #8</td>
+            <td>2026-12-15 19:00</td>
+            <td>2026-12-15 20:30</td>
+            <td class="num">500,000 đ</td>
+            <td class="num">750,000 đ</td>
+            <td class="center"><span class="badge booked">Đã đặt</span></td>
+            <td>Đội FC Sơn Trà</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>#15</strong></td>
+            <td class="center">KH-15</td>
+            <td class="center">Sân #1</td>
+            <td>2026-12-14 17:30</td>
+            <td>2026-12-14 19:00</td>
+            <td class="num">220,000 đ</td>
+            <td class="num">330,000 đ</td>
+            <td class="center"><span class="badge cancel">Đã hủy</span></td>
+            <td>Khách báo hủy sớm do bận việc</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="summary"><strong>Hoàn thành:</strong> 10
+             |  <strong>Đang đá:</strong> 1
+             |  <strong>Đã đặt:</strong> 3
+             |  <strong>Đã hủy:</strong> 1
+             |  <strong>Tổng tiền sân (hiệu lực):</strong> 7,345,000 đ
+          </div>
+      <div class="actions"><button class="btn-print" onclick="window.print()">In danh sách phiếu</button></div>
+    </div>
+  </body>
+</html>

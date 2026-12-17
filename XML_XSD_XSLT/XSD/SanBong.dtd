@@ -1,0 +1,8 @@
+<!ELEMENT QuanLySanBong (SanBong*)>
+<!ELEMENT SanBong (MaSan, TenSan, LoaiSan, DonGiaTheoGio, TrangThai, GhiChu?)>
+<!ELEMENT MaSan (#PCDATA)>
+<!ELEMENT TenSan (#PCDATA)>
+<!ELEMENT LoaiSan (#PCDATA)>
+<!ELEMENT DonGiaTheoGio (#PCDATA)>
+<!ELEMENT TrangThai (#PCDATA)>
+<!ELEMENT GhiChu (#PCDATA)>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE QuanLySanBong SYSTEM "../XSD/SanBong.dtd">
+<QuanLySanBong>
+  <SanBong>
+    <MaSan>1</MaSan>
+    <TenSan>Sân 5A</TenSan>
+    <LoaiSan>Sân 5 người</LoaiSan>
+    <DonGiaTheoGio>220000</DonGiaTheoGio>
+    <TrangThai>Sẵn sàng</TrangThai>
+    <GhiChu>Cỏ nhân tạo tiêu chuẩn, gần cổng chính</GhiChu>
+  </SanBong>
+  <SanBong>
+    <MaSan>6</MaSan>
+    <TenSan>Sân 7A</TenSan>
+    <LoaiSan>Sân 7 người</LoaiSan>
+    <DonGiaTheoGio>420000</DonGiaTheoGio>
+    <TrangThai>Sẵn sàng</TrangThai>
+    <GhiChu>Sân 7 tiêu chuẩn thi đấu phong trào</GhiChu>
+  </SanBong>
+</QuanLySanBong>

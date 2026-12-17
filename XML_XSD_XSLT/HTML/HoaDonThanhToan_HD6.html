@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <META http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Hóa đơn thanh toán #6</title>
+    <style>
+          body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; margin: 24px; color: #1f2937; background: #f3f4f6; }
+          .invoice { max-width: 780px; margin: 0 auto; background: #fff; padding: 30px 36px; border-radius: 10px; box-shadow: 0 3px 16px rgba(0,0,0,0.1); border-top: 6px solid #1b5e20; }
+          .top { display: flex; justify-content: space-between; border-bottom: 2px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 18px; }
+          .brand h1 { margin: 0; color: #1b5e20; font-size: 22px; }
+          .brand p { margin: 4px 0 0; font-size: 13px; color: #4b5563; }
+          .inv-title { text-align: right; }
+          .inv-title h2 { margin: 0; color: #111827; font-size: 20px; }
+          .inv-title div { font-size: 13px; color: #4b5563; margin-top: 3px; }
+          .grid { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 18px; font-size: 13.5px; }
+          .box { flex: 1; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px 14px; }
+          .box h3 { margin: 0 0 8px; font-size: 13.5px; color: #1b5e20; text-transform: uppercase; }
+          .box div { margin-bottom: 4px; }
+          table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+          th { background: #1b5e20; color: #fff; padding: 9px 10px; text-align: left; }
+          td { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
+          .num { text-align: right; font-variant-numeric: tabular-nums; }
+          .center { text-align: center; }
+          .totals { margin-top: 18px; margin-left: auto; width: 340px; font-size: 14px; }
+          .totals .row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #d1d5db; }
+          .totals .grand { font-size: 17px; font-weight: 700; color: #1b5e20; border-bottom: 2px solid #1b5e20; padding: 9px 0; }
+          .footer { margin-top: 26px; text-align: center; font-size: 13px; color: #4b5563; border-top: 1px solid #e5e7eb; padding-top: 12px; }
+          .actions { margin-top: 16px; text-align: right; }
+          .btn-print { background: #1b5e20; color: #fff; border: none; padding: 9px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+          @media print { body { background: #fff; margin: 0; } .invoice { box-shadow: none; } .actions { display: none; } }
+        </style>
+  </head>
+  <body>
+    <div class="invoice">
+      <div class="top">
+        <div class="brand">
+          <h1>HỆ THỐNG SÂN BÓNG ĐÁ MINI</h1>
+          <p>Ứng dụng Công nghệ XML Quản lý Sân Bóng Đá</p>
+          <p>Địa chỉ: Thành phố Đà Nẵng</p>
+        </div>
+        <div class="inv-title">
+          <h2>HÓA ĐƠN THANH TOÁN</h2>
+          <div><strong>Số hóa đơn:</strong> HD-6</div>
+          <div><strong>Mã phiếu đặt:</strong> #6</div>
+          <div><strong>Ngày lập:</strong> 2026-12-03 20:35</div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="box">
+          <h3>Thông tin khách hàng</h3>
+          <div><strong>Họ tên:</strong> Võ Thành Đạt</div>
+          <div><strong>Số điện thoại:</strong> 0914111006</div>
+          <div><strong>Địa chỉ:</strong> 34 Ngô Quyền, Sơn Trà, Đà Nẵng</div>
+        </div>
+        <div class="box">
+          <h3>Thông tin đặt sân &amp; thu ngân</h3>
+          <div><strong>Sân bóng:</strong> Sân 7C (Sân 7 người)</div>
+          <div><strong>Khung giờ:</strong> 2026-12-03 18:30 → 20:30</div>
+          <div><strong>Thu ngân:</strong> Ngô Võ Quý</div>
+          <div><strong>Thanh toán:</strong> Chuyển khoản (Đã thanh toán)</div>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="center">STT</th>
+            <th>Nội dung / Dịch vụ</th>
+            <th class="center">ĐVT</th>
+            <th class="center">Số lượng</th>
+            <th class="num">Đơn giá</th>
+            <th class="num">Thành tiền</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="center">1</td>
+            <td><strong>Tiền thuê Sân 7C</strong></td>
+            <td class="center">Lượt</td>
+            <td class="center">1</td>
+            <td class="num">500,000 đ/giờ</td>
+            <td class="num"><strong>1,000,000 đ</strong></td>
+          </tr>
+          <tr>
+            <td class="center">2</td>
+            <td>Nước tăng lực Revive</td>
+            <td class="center">Chai</td>
+            <td class="center">15</td>
+            <td class="num">15,000 đ</td>
+            <td class="num">225,000 đ</td>
+          </tr>
+          <tr>
+            <td class="center">3</td>
+            <td>Thuê áo bíp thi đấu (bộ 7 áo)</td>
+            <td class="center">Bộ</td>
+            <td class="center">2</td>
+            <td class="num">30,000 đ</td>
+            <td class="num">60,000 đ</td>
+          </tr>
+          <tr>
+            <td class="center">4</td>
+            <td>Thuê trọng tài điều khiển trận</td>
+            <td class="center">Trận</td>
+            <td class="center">1</td>
+            <td class="num">150,000 đ</td>
+            <td class="num">150,000 đ</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="totals">
+        <div class="row"><span>Tiền sân:</span><span>1,000,000 đ</span></div>
+        <div class="row"><span>Tiền dịch vụ:</span><span>435,000 đ</span></div>
+        <div class="row"><span>Giảm giá:</span><span>- 35,000 đ</span></div>
+        <div class="row grand"><span>TỔNG THANH TOÁN:</span><span>1,400,000 đ</span></div>
+      </div>
+      <div class="footer">
+            Cảm ơn quý khách đã sử dụng dịch vụ sân bóng! Hóa đơn được tạo tự động bằng công nghệ XML + XSLT.
+          </div>
+      <div class="actions"><button class="btn-print" onclick="window.print()">In hóa đơn</button></div>
+    </div>
+  </body>
+</html>

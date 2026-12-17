@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QuanLySanBong>
+  <DichVu>
+    <MaDichVu>1</MaDichVu>
+    <TenDichVu>Nước suối Aquafina 500ml</TenDichVu>
+    <DonViTinh>Chai</DonViTinh>
+    <DonGia>10000</DonGia>
+    <SoLuongTon>120</SoLuongTon>
+    <TrangThai>Đang kinh doanh</TrangThai>
+  </DichVu>
+  <DichVu>
+    <MaDichVu>2</MaDichVu>
+    <TenDichVu>Nước tăng lực Revive</TenDichVu>
+    <DonViTinh>Chai</DonViTinh>
+    <DonGia>15000</DonGia>
+    <SoLuongTon>95</SoLuongTon>
+    <TrangThai>Đang kinh doanh</TrangThai>
+  </DichVu>
+  <DichVu>
+    <MaDichVu>3</MaDichVu>
+    <TenDichVu>Nước ngọt Sting dâu</TenDichVu>
+    <DonViTinh>Chai</DonViTinh>
+    <DonGia>15000</DonGia>
+    <SoLuongTon>80</SoLuongTon>
+    <TrangThai>Đang kinh doanh</TrangThai>
+  </DichVu>
+  <DichVu>
+    <MaDichVu>4</MaDichVu>
+    <TenDichVu>Trà xanh 0 độ</TenDichVu>
+    <DonViTinh>Chai</DonViTinh>
+    <DonGia>15000</DonGia>
+    <SoLuongTon>75</SoLuongTon>
+    <TrangThai>Đang kinh doanh</TrangThai>
+  </DichVu>
+  <DichVu>
+    <MaDichVu>5</MaDichVu>
+    <TenDichVu>Thuê áo bíp thi đấu (bộ 7 áo)</TenDichVu>
+    <DonViTinh>Bộ</DonViTinh>
+    <DonGia>30000</DonGia>
+    <SoLuongTon>20</SoLuongTon>
+    <TrangThai>Đang kinh doanh</TrangThai>
+  </DichVu>
+  <DichVu>
+    <MaDichVu>6</MaDichVu>
+    <TenDichVu>Thuê bóng thi đấu số 5</TenDichVu>
+    <DonViTinh>Quả</DonViTinh>
+    <DonGia>40000</DonGia>
+    <SoLuongTon>15</SoLuongTon>
+    <TrangThai>Đang kinh doanh</TrangThai>
+  </DichVu>
+  <DichVu>
+    <MaDichVu>7</MaDichVu>
+    <TenDichVu>Thuê giày đá bóng sân cỏ nhân tạo</TenDichVu>
+    <DonViTinh>Đôi</DonViTinh>
+    <DonGia>50000</DonGia>
+    <SoLuongTon>25</SoLuongTon>
+    <TrangThai>Đang kinh doanh</TrangThai>
+  </DichVu>
+  <DichVu>
+    <MaDichVu>8</MaDichVu>
+    <TenDichVu>Thuê trọng tài điều khiển trận</TenDichVu>
+    <DonViTinh>Trận</DonViTinh>
+    <DonGia>150000</DonGia>
+    <SoLuongTon>10</SoLuongTon>
+    <TrangThai>Đang kinh doanh</TrangThai>
+  </DichVu>
+  <DichVu>
+    <MaDichVu>9</MaDichVu>
+    <TenDichVu>Khăn lạnh</TenDichVu>
+    <DonViTinh>Cái</DonViTinh>
+    <DonGia>5000</DonGia>
+    <SoLuongTon>200</SoLuongTon>
+    <TrangThai>Đang kinh doanh</TrangThai>
+  </DichVu>
+  <DichVu>
+    <MaDichVu>10</MaDichVu>
+    <TenDichVu>Đá lạnh nguyên thùng</TenDichVu>
+    <DonViTinh>Thùng</DonViTinh>
+    <DonGia>20000</DonGia>
+    <SoLuongTon>30</SoLuongTon>
+    <TrangThai>Đang kinh doanh</TrangThai>
+  </DichVu>
+</QuanLySanBong>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:element name="QuanLySanBong">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="PhieuDatSan" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaDatSan" type="xs:positiveInteger" />
+              <xs:element name="MaKhachHang" type="xs:positiveInteger" />
+              <xs:element name="MaSan" type="xs:positiveInteger" />
+              <xs:element name="MaTaiKhoan" type="xs:positiveInteger" />
+              <xs:element name="ThoiGianBatDau" type="xs:dateTime" />
+              <xs:element name="ThoiGianKetThuc" type="xs:dateTime" />
+              <xs:element name="NgayDat" type="xs:dateTime" />
+              <xs:element name="DonGiaApDung">
+                <xs:simpleType>
+                  <xs:restriction base="xs:decimal">
+                    <xs:minExclusive value="0" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="TienSan">
+                <xs:simpleType>
+                  <xs:restriction base="xs:decimal">
+                    <xs:minInclusive value="0" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="TrangThai">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:enumeration value="Đã đặt" />
+                    <xs:enumeration value="Đang đá" />
+                    <xs:enumeration value="Hoàn thành" />
+                    <xs:enumeration value="Đã hủy" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="GhiChu" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

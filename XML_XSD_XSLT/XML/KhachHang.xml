@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QuanLySanBong>
+  <KhachHang>
+    <MaKhachHang>1</MaKhachHang>
+    <HoTen>Nguyễn Văn Nam</HoTen>
+    <SoDienThoai>0914111001</SoDienThoai>
+    <Email>nam.nv@example.com</Email>
+    <DiaChi>48 Cao Thắng, Hải Châu, Đà Nẵng</DiaChi>
+    <NgayTao>2026-09-01T08:30:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>2</MaKhachHang>
+    <HoTen>Trần Hoàng Phúc</HoTen>
+    <SoDienThoai>0914111002</SoDienThoai>
+    <Email>phuc.th@example.com</Email>
+    <DiaChi>120 Ông Ích Khiêm, Hải Châu, Đà Nẵng</DiaChi>
+    <NgayTao>2026-09-05T09:15:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>3</MaKhachHang>
+    <HoTen>Lê Minh Tuấn</HoTen>
+    <SoDienThoai>0914111003</SoDienThoai>
+    <Email>tuan.lm@example.com</Email>
+    <DiaChi>55 Nguyễn Văn Linh, Hải Châu, Đà Nẵng</DiaChi>
+    <NgayTao>2026-09-10T14:20:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>4</MaKhachHang>
+    <HoTen>Phạm Đức Anh</HoTen>
+    <SoDienThoai>0914111004</SoDienThoai>
+    <Email>anh.pd@example.com</Email>
+    <DiaChi>19 Điện Biên Phủ, Thanh Khê, Đà Nẵng</DiaChi>
+    <NgayTao>2026-09-14T16:00:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>5</MaKhachHang>
+    <HoTen>Huỳnh Tấn Phát</HoTen>
+    <SoDienThoai>0914111005</SoDienThoai>
+    <Email>phat.ht@example.com</Email>
+    <DiaChi>82 Tôn Đức Thắng, Liên Chiểu, Đà Nẵng</DiaChi>
+    <NgayTao>2026-09-18T10:10:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>6</MaKhachHang>
+    <HoTen>Võ Thành Đạt</HoTen>
+    <SoDienThoai>0914111006</SoDienThoai>
+    <Email>dat.vt@example.com</Email>
+    <DiaChi>34 Ngô Quyền, Sơn Trà, Đà Nẵng</DiaChi>
+    <NgayTao>2026-09-22T11:45:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>7</MaKhachHang>
+    <HoTen>Đặng Quang Huy</HoTen>
+    <SoDienThoai>0914111007</SoDienThoai>
+    <Email>huy.dq@example.com</Email>
+    <DiaChi>210 Lê Duẩn, Hải Châu, Đà Nẵng</DiaChi>
+    <NgayTao>2026-10-01T15:30:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>8</MaKhachHang>
+    <HoTen>Bùi Xuân Trường</HoTen>
+    <SoDienThoai>0914111008</SoDienThoai>
+    <Email>truong.bx@example.com</Email>
+    <DiaChi>15 Núi Thành, Hải Châu, Đà Nẵng</DiaChi>
+    <NgayTao>2026-10-04T17:00:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>9</MaKhachHang>
+    <HoTen>Đỗ Gia Khánh</HoTen>
+    <SoDienThoai>0914111009</SoDienThoai>
+    <Email>khanh.dg@example.com</Email>
+    <DiaChi>67 Phan Đăng Lưu, Hải Châu, Đà Nẵng</DiaChi>
+    <NgayTao>2026-10-08T08:40:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>10</MaKhachHang>
+    <HoTen>Ngô Đình Khoa</HoTen>
+    <SoDienThoai>0914111010</SoDienThoai>
+    <Email>khoa.nd@example.com</Email>
+    <DiaChi>99 Cách Mạng Tháng 8, Cẩm Lệ, Đà Nẵng</DiaChi>
+    <NgayTao>2026-10-12T13:25:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>11</MaKhachHang>
+    <HoTen>Hồ Văn Cường</HoTen>
+    <SoDienThoai>0914111011</SoDienThoai>
+    <Email>cuong.hv@example.com</Email>
+    <DiaChi>142 Hùng Vương, Hải Châu, Đà Nẵng</DiaChi>
+    <NgayTao>2026-10-18T18:10:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>12</MaKhachHang>
+    <HoTen>Trương Công Danh</HoTen>
+    <SoDienThoai>0914111012</SoDienThoai>
+    <Email>danh.tc@example.com</Email>
+    <DiaChi>77 Hoàng Diệu, Hải Châu, Đà Nẵng</DiaChi>
+    <NgayTao>2026-10-25T19:00:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>13</MaKhachHang>
+    <HoTen>Nguyễn Hữu Nghĩa</HoTen>
+    <SoDienThoai>0914111013</SoDienThoai>
+    <Email>nghia.nh@example.com</Email>
+    <DiaChi>310 Trường Chinh, Cẩm Lệ, Đà Nẵng</DiaChi>
+    <NgayTao>2026-11-02T09:05:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>14</MaKhachHang>
+    <HoTen>Phan Nhật Hoàng</HoTen>
+    <SoDienThoai>0914111014</SoDienThoai>
+    <Email>hoang.pn@example.com</Email>
+    <DiaChi>28 Võ Văn Kiệt, Sơn Trà, Đà Nẵng</DiaChi>
+    <NgayTao>2026-11-05T14:50:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>15</MaKhachHang>
+    <HoTen>Lý Quốc Việt</HoTen>
+    <SoDienThoai>0914111015</SoDienThoai>
+    <Email>viet.lq@example.com</Email>
+    <DiaChi>105 Nguyễn Lương Bằng, Liên Chiểu</DiaChi>
+    <NgayTao>2026-11-09T16:30:00</NgayTao>
+  </KhachHang>
+  <KhachHang>
+    <MaKhachHang>16</MaKhachHang>
+    <HoTen>Cao Văn Hải</HoTen>
+    <SoDienThoai>0914111016</SoDienThoai>
+    <Email>hai.cv@example.com</Email>
+    <DiaChi>14 Trần Phú, Hải Châu, Đà Nẵng</DiaChi>
+    <NgayTao>2026-11-12T10:00:00</NgayTao>
+  </KhachHang>
+</QuanLySanBong>

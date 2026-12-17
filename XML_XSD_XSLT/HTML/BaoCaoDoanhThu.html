@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <META http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Báo cáo Doanh thu Sân Bóng Đá</title>
+    <style>
+          body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; margin: 24px; color: #1f2937; background: #f8fafc; }
+          .container { max-width: 1080px; margin: 0 auto; background: #fff; padding: 28px 32px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+          .header { border-bottom: 3px solid #1b5e20; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; }
+          h1 { margin: 0; color: #1b5e20; font-size: 24px; }
+          .kpi-grid { display: flex; gap: 14px; margin-bottom: 20px; }
+          .kpi { flex: 1; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px 16px; }
+          .kpi .label { font-size: 12.5px; color: #4b5563; text-transform: uppercase; }
+          .kpi .val { font-size: 20px; font-weight: 700; color: #14532d; margin-top: 4px; }
+          table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+          th { background: #1b5e20; color: #fff; padding: 10px; text-align: left; }
+          td { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
+          tr:nth-child(even) td { background: #f3f9f4; }
+          tfoot td { background: #dcfce7 !important; font-weight: 700; border-top: 2px solid #1b5e20; }
+          .num { text-align: right; font-variant-numeric: tabular-nums; }
+          .center { text-align: center; }
+          .methods { margin-top: 16px; padding: 12px 16px; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 13.5px; }
+          .actions { margin-top: 14px; text-align: right; }
+          .btn-print { background: #1b5e20; color: #fff; border: none; padding: 8px 18px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+          @media print { body { background: #fff; margin: 0; } .container { box-shadow: none; } .actions { display: none; } }
+        </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div>
+          <h1>BÁO CÁO DOANH THU SÂN BÓNG ĐÁ</h1>
+          <div style="color:#4b5563;font-size:13px;margin-top:4px;">Tổng hợp từ dữ liệu HoaDon.xml bằng XSLT</div>
+        </div>
+        <div style="font-size:13px;color:#4b5563;text-align:right;">
+          <div><strong>Ngày xuất:</strong> 17/12/2026 19:11</div>
+          <div><strong>Số hóa đơn đã thanh toán:</strong> 10</div>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="label">Tổng tiền sân</div>
+          <div class="val">5,260,000 đ</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Tổng tiền dịch vụ</div>
+          <div class="val">2,225,000 đ</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Tổng giảm giá</div>
+          <div class="val">165,000 đ</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Tổng doanh thu thực thu</div>
+          <div class="val">7,320,000 đ</div>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="center">Mã HĐ</th>
+            <th class="center">Mã phiếu</th>
+            <th>Ngày lập</th>
+            <th class="num">Tiền sân</th>
+            <th class="num">Tiền dịch vụ</th>
+            <th class="num">Giảm giá</th>
+            <th class="num">Tổng tiền</th>
+            <th class="center">Phương thức</th>
+            <th class="center">Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="center"><strong>HD-1</strong></td>
+            <td class="center">#1</td>
+            <td>2026-11-20 18:35</td>
+            <td class="num">330,000 đ</td>
+            <td class="num">130,000 đ</td>
+            <td class="num">0 đ</td>
+            <td class="num"><strong>460,000 đ</strong></td>
+            <td class="center">Tiền mặt</td>
+            <td class="center">Đã thanh toán</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>HD-2</strong></td>
+            <td class="center">#2</td>
+            <td>2026-11-22 19:35</td>
+            <td class="num">630,000 đ</td>
+            <td class="num">360,000 đ</td>
+            <td class="num">40,000 đ</td>
+            <td class="num"><strong>950,000 đ</strong></td>
+            <td class="center">Chuyển khoản</td>
+            <td class="center">Đã thanh toán</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>HD-3</strong></td>
+            <td class="center">#3</td>
+            <td>2026-11-25 20:05</td>
+            <td class="num">240,000 đ</td>
+            <td class="num">160,000 đ</td>
+            <td class="num">0 đ</td>
+            <td class="num"><strong>400,000 đ</strong></td>
+            <td class="center">Tiền mặt</td>
+            <td class="center">Đã thanh toán</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>HD-4</strong></td>
+            <td class="center">#4</td>
+            <td>2026-11-28 18:10</td>
+            <td class="num">675,000 đ</td>
+            <td class="num">140,000 đ</td>
+            <td class="num">15,000 đ</td>
+            <td class="num"><strong>800,000 đ</strong></td>
+            <td class="center">Ví điện tử</td>
+            <td class="center">Đã thanh toán</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>HD-5</strong></td>
+            <td class="center">#5</td>
+            <td>2026-12-01 19:05</td>
+            <td class="num">390,000 đ</td>
+            <td class="num">200,000 đ</td>
+            <td class="num">0 đ</td>
+            <td class="num"><strong>590,000 đ</strong></td>
+            <td class="center">Chuyển khoản</td>
+            <td class="center">Đã thanh toán</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>HD-6</strong></td>
+            <td class="center">#6</td>
+            <td>2026-12-03 20:35</td>
+            <td class="num">1,000,000 đ</td>
+            <td class="num">435,000 đ</td>
+            <td class="num">35,000 đ</td>
+            <td class="num"><strong>1,400,000 đ</strong></td>
+            <td class="center">Chuyển khoản</td>
+            <td class="center">Đã thanh toán</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>HD-7</strong></td>
+            <td class="center">#7</td>
+            <td>2026-12-05 08:35</td>
+            <td class="num">330,000 đ</td>
+            <td class="num">190,000 đ</td>
+            <td class="num">20,000 đ</td>
+            <td class="num"><strong>500,000 đ</strong></td>
+            <td class="center">Tiền mặt</td>
+            <td class="center">Đã thanh toán</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>HD-8</strong></td>
+            <td class="center">#8</td>
+            <td>2026-12-07 18:35</td>
+            <td class="num">360,000 đ</td>
+            <td class="num">200,000 đ</td>
+            <td class="num">0 đ</td>
+            <td class="num"><strong>560,000 đ</strong></td>
+            <td class="center">Ví điện tử</td>
+            <td class="center">Đã thanh toán</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>HD-9</strong></td>
+            <td class="center">#9</td>
+            <td>2026-12-09 20:35</td>
+            <td class="num">630,000 đ</td>
+            <td class="num">200,000 đ</td>
+            <td class="num">30,000 đ</td>
+            <td class="num"><strong>800,000 đ</strong></td>
+            <td class="center">Chuyển khoản</td>
+            <td class="center">Đã thanh toán</td>
+          </tr>
+          <tr>
+            <td class="center"><strong>HD-10</strong></td>
+            <td class="center">#10</td>
+            <td>2026-12-11 19:35</td>
+            <td class="num">675,000 đ</td>
+            <td class="num">210,000 đ</td>
+            <td class="num">25,000 đ</td>
+            <td class="num"><strong>860,000 đ</strong></td>
+            <td class="center">Tiền mặt</td>
+            <td class="center">Đã thanh toán</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3">TỔNG CỘNG (HÓA ĐƠN ĐÃ THANH TOÁN)</td>
+            <td class="num">5,260,000 đ</td>
+            <td class="num">2,225,000 đ</td>
+            <td class="num">165,000 đ</td>
+            <td class="num">7,320,000 đ</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+      <div class="methods"><strong>Phân bố phương thức thanh toán (đã thanh toán):</strong> 
+            Tiền mặt (4 HĐ: 2,220,000 đ)
+             | 
+            Chuyển khoản (4 HĐ: 3,740,000 đ)
+             | 
+            Ví điện tử (2 HĐ: 1,360,000 đ)
+          </div>
+      <div class="actions"><button class="btn-print" onclick="window.print()">In báo cáo</button></div>
+    </div>
+  </body>
+</html>

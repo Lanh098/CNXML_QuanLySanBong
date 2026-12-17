@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- File XML cố tình vi phạm ràng buộc XSD (SanBong.xsd) để kiểm thử phát hiện lỗi -->
+<QuanLySanBong>
+  <SanBong>
+    <MaSan>0</MaSan>
+    <TenSan></TenSan>
+    <LoaiSan>Sân 9 người</LoaiSan>
+    <DonGiaTheoGio>-150000</DonGiaTheoGio>
+    <TrangThai>Không xác định</TrangThai>
+    <GhiChu>Bản ghi kiểm thử vi phạm MaSan, TenSan, LoaiSan, DonGiaTheoGio và TrangThai</GhiChu>
+  </SanBong>
+</QuanLySanBong>

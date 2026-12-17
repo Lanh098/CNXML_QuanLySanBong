@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <META http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Danh sách Sân Bóng Đá</title>
+    <style>
+          body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; margin: 28px; color: #1f2937; background: #f8fafc; }
+          .container { max-width: 980px; margin: 0 auto; background: #fff; padding: 28px 32px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+          .header { border-bottom: 3px solid #1b5e20; padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+          h1 { margin: 0; color: #1b5e20; font-size: 24px; }
+          .meta { font-size: 13px; color: #4b5563; text-align: right; }
+          table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+          th { background: #1b5e20; color: #fff; padding: 10px 12px; text-align: left; }
+          td { padding: 9px 12px; border-bottom: 1px solid #e5e7eb; }
+          tr:nth-child(even) td { background: #f3f9f4; }
+          .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: #14532d; }
+          .center { text-align: center; }
+          .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+          .ok { background: #dcfce7; color: #166534; }
+          .busy { background: #dbeafe; color: #1e40af; }
+          .maint { background: #fee2e2; color: #991b1b; }
+          .summary { margin-top: 18px; padding: 14px 16px; background: #ecfdf5; border-left: 4px solid #1b5e20; border-radius: 6px; font-size: 14px; }
+          .actions { margin-top: 16px; text-align: right; }
+          .btn-print { background: #1b5e20; color: #fff; border: none; padding: 8px 18px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+          @media print { body { background: #fff; margin: 0; } .container { box-shadow: none; } .actions { display: none; } }
+        </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div>
+          <h1>DANH SÁCH SÂN BÓNG ĐÁ MINI</h1>
+          <div style="color:#4b5563;font-size:13px;margin-top:4px;">Hệ thống Ứng dụng Công nghệ XML Quản lý Sân Bóng Đá</div>
+        </div>
+        <div class="meta">
+          <div><strong>Ngày xuất:</strong> 17/12/2026 19:11</div>
+          <div><strong>Nguồn dữ liệu:</strong> SanBong.xml (XSLT)</div>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="center">STT</th>
+            <th class="center">Mã sân</th>
+            <th>Tên sân</th>
+            <th>Loại sân</th>
+            <th class="num">Đơn giá / giờ</th>
+            <th class="center">Trạng thái</th>
+            <th>Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="center">1</td>
+            <td class="center">1</td>
+            <td><strong>Sân 5A</strong></td>
+            <td>Sân 5 người</td>
+            <td class="num">220,000 đ</td>
+            <td class="center"><span class="badge ok">Sẵn sàng</span></td>
+            <td>Cỏ nhân tạo tiêu chuẩn, gần cổng chính</td>
+          </tr>
+          <tr>
+            <td class="center">2</td>
+            <td class="center">2</td>
+            <td><strong>Sân 5B</strong></td>
+            <td>Sân 5 người</td>
+            <td class="num">240,000 đ</td>
+            <td class="center"><span class="badge ok">Sẵn sàng</span></td>
+            <td>Có mái che lưới chống nắng, đèn LED mới</td>
+          </tr>
+          <tr>
+            <td class="center">3</td>
+            <td class="center">3</td>
+            <td><strong>Sân 5C</strong></td>
+            <td>Sân 5 người</td>
+            <td class="num">250,000 đ</td>
+            <td class="center"><span class="badge busy">Đang sử dụng</span></td>
+            <td>Sân trung tâm, mặt cỏ êm</td>
+          </tr>
+          <tr>
+            <td class="center">4</td>
+            <td class="center">4</td>
+            <td><strong>Sân 5D</strong></td>
+            <td>Sân 5 người</td>
+            <td class="num">260,000 đ</td>
+            <td class="center"><span class="badge ok">Sẵn sàng</span></td>
+            <td>Sân góc thoáng mát, có ghế chờ đội bóng</td>
+          </tr>
+          <tr>
+            <td class="center">5</td>
+            <td class="center">5</td>
+            <td><strong>Sân 5E</strong></td>
+            <td>Sân 5 người</td>
+            <td class="num">280,000 đ</td>
+            <td class="center"><span class="badge maint">Bảo trì</span></td>
+            <td>Đang thay cỏ và bảo dưỡng hệ thống đèn</td>
+          </tr>
+          <tr>
+            <td class="center">6</td>
+            <td class="center">6</td>
+            <td><strong>Sân 7A</strong></td>
+            <td>Sân 7 người</td>
+            <td class="num">420,000 đ</td>
+            <td class="center"><span class="badge ok">Sẵn sàng</span></td>
+            <td>Sân 7 tiêu chuẩn thi đấu phong trào</td>
+          </tr>
+          <tr>
+            <td class="center">7</td>
+            <td class="center">7</td>
+            <td><strong>Sân 7B</strong></td>
+            <td>Sân 7 người</td>
+            <td class="num">450,000 đ</td>
+            <td class="center"><span class="badge ok">Sẵn sàng</span></td>
+            <td>Sân 7 chất lượng cao, có khán đài nhỏ</td>
+          </tr>
+          <tr>
+            <td class="center">8</td>
+            <td class="center">8</td>
+            <td><strong>Sân 7C</strong></td>
+            <td>Sân 7 người</td>
+            <td class="num">500,000 đ</td>
+            <td class="center"><span class="badge ok">Sẵn sàng</span></td>
+            <td>Sân 7 VIP, hệ thống chiếu sáng chuẩn giải</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="summary"><strong>Tổng số sân:</strong> 8 sân
+             |  <strong>Sân 5 người:</strong> 5
+             |  <strong>Sân 7 người:</strong> 3
+             |  <strong>Sẵn sàng:</strong> 6</div>
+      <div class="actions"><button class="btn-print" onclick="window.print()">In danh sách</button></div>
+    </div>
+  </body>
+</html>
