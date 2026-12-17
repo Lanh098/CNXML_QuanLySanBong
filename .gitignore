@@ -1,0 +1,25 @@
+# Build artifacts (Visual Studio / .NET)
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.pdb
+*.exe
+*.dll
+
+# Runtime generated HTML reports inside project folder
+QuanLySanBongWpf/Reports/
+
+# Microsoft Office temporary lock files
+~$*.docx
+~$*.xlsx
+~$*.pptx
+
+# OS generated files
+Thumbs.db
+Desktop.ini
+.DS_Store
