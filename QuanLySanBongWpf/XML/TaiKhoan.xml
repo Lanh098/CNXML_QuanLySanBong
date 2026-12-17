@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QuanLySanBong>
+  <TaiKhoan>
+    <MaTaiKhoan>1</MaTaiKhoan>
+    <TenDangNhap>admin</TenDangNhap>
+    <MatKhau>admin123</MatKhau>
+    <HoTen>Bùi Tá Lanh</HoTen>
+    <SoDienThoai>0905100001</SoDienThoai>
+    <Email>admin@sanbongmini.vn</Email>
+    <VaiTro>Quản lý</VaiTro>
+    <TrangThai>Hoạt động</TrangThai>
+  </TaiKhoan>
+  <TaiKhoan>
+    <MaTaiKhoan>2</MaTaiKhoan>
+    <TenDangNhap>quanly01</TenDangNhap>
+    <MatKhau>123456</MatKhau>
+    <HoTen>Ngô Võ Quý</HoTen>
+    <SoDienThoai>0905100002</SoDienThoai>
+    <Email>quanly01@sanbongmini.vn</Email>
+    <VaiTro>Quản lý</VaiTro>
+    <TrangThai>Hoạt động</TrangThai>
+  </TaiKhoan>
+  <TaiKhoan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <TenDangNhap>nhanvien01</TenDangNhap>
+    <MatKhau>123456</MatKhau>
+    <HoTen>Lê Văn Hùng</HoTen>
+    <SoDienThoai>0905100003</SoDienThoai>
+    <Email>nhanvien01@sanbongmini.vn</Email>
+    <VaiTro>Nhân viên</VaiTro>
+    <TrangThai>Hoạt động</TrangThai>
+  </TaiKhoan>
+  <TaiKhoan>
+    <MaTaiKhoan>4</MaTaiKhoan>
+    <TenDangNhap>nhanvien02</TenDangNhap>
+    <MatKhau>123456</MatKhau>
+    <HoTen>Phạm Quốc Bảo</HoTen>
+    <SoDienThoai>0905100004</SoDienThoai>
+    <Email>nhanvien02@sanbongmini.vn</Email>
+    <VaiTro>Nhân viên</VaiTro>
+    <TrangThai>Hoạt động</TrangThai>
+  </TaiKhoan>
+</QuanLySanBong>

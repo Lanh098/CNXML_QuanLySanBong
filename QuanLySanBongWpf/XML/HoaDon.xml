@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QuanLySanBong>
+  <HoaDon>
+    <MaHoaDon>1</MaHoaDon>
+    <MaDatSan>1</MaDatSan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <NgayLap>2026-11-20T18:35:00</NgayLap>
+    <TienSan>330000</TienSan>
+    <TienDichVu>130000</TienDichVu>
+    <GiamGia>0</GiamGia>
+    <TongTien>460000</TongTien>
+    <PhuongThucThanhToan>Tiền mặt</PhuongThucThanhToan>
+    <TrangThaiThanhToan>Đã thanh toán</TrangThaiThanhToan>
+  </HoaDon>
+  <HoaDon>
+    <MaHoaDon>2</MaHoaDon>
+    <MaDatSan>2</MaDatSan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <NgayLap>2026-11-22T19:35:00</NgayLap>
+    <TienSan>630000</TienSan>
+    <TienDichVu>360000</TienDichVu>
+    <GiamGia>40000</GiamGia>
+    <TongTien>950000</TongTien>
+    <PhuongThucThanhToan>Chuyển khoản</PhuongThucThanhToan>
+    <TrangThaiThanhToan>Đã thanh toán</TrangThaiThanhToan>
+  </HoaDon>
+  <HoaDon>
+    <MaHoaDon>3</MaHoaDon>
+    <MaDatSan>3</MaDatSan>
+    <MaTaiKhoan>4</MaTaiKhoan>
+    <NgayLap>2026-11-25T20:05:00</NgayLap>
+    <TienSan>240000</TienSan>
+    <TienDichVu>160000</TienDichVu>
+    <GiamGia>0</GiamGia>
+    <TongTien>400000</TongTien>
+    <PhuongThucThanhToan>Tiền mặt</PhuongThucThanhToan>
+    <TrangThaiThanhToan>Đã thanh toán</TrangThaiThanhToan>
+  </HoaDon>
+  <HoaDon>
+    <MaHoaDon>4</MaHoaDon>
+    <MaDatSan>4</MaDatSan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <NgayLap>2026-11-28T18:10:00</NgayLap>
+    <TienSan>675000</TienSan>
+    <TienDichVu>140000</TienDichVu>
+    <GiamGia>15000</GiamGia>
+    <TongTien>800000</TongTien>
+    <PhuongThucThanhToan>Ví điện tử</PhuongThucThanhToan>
+    <TrangThaiThanhToan>Đã thanh toán</TrangThaiThanhToan>
+  </HoaDon>
+  <HoaDon>
+    <MaHoaDon>5</MaHoaDon>
+    <MaDatSan>5</MaDatSan>
+    <MaTaiKhoan>4</MaTaiKhoan>
+    <NgayLap>2026-12-01T19:05:00</NgayLap>
+    <TienSan>390000</TienSan>
+    <TienDichVu>200000</TienDichVu>
+    <GiamGia>0</GiamGia>
+    <TongTien>590000</TongTien>
+    <PhuongThucThanhToan>Chuyển khoản</PhuongThucThanhToan>
+    <TrangThaiThanhToan>Đã thanh toán</TrangThaiThanhToan>
+  </HoaDon>
+  <HoaDon>
+    <MaHoaDon>6</MaHoaDon>
+    <MaDatSan>6</MaDatSan>
+    <MaTaiKhoan>2</MaTaiKhoan>
+    <NgayLap>2026-12-03T20:35:00</NgayLap>
+    <TienSan>1000000</TienSan>
+    <TienDichVu>435000</TienDichVu>
+    <GiamGia>35000</GiamGia>
+    <TongTien>1400000</TongTien>
+    <PhuongThucThanhToan>Chuyển khoản</PhuongThucThanhToan>
+    <TrangThaiThanhToan>Đã thanh toán</TrangThaiThanhToan>
+  </HoaDon>
+  <HoaDon>
+    <MaHoaDon>7</MaHoaDon>
+    <MaDatSan>7</MaDatSan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <NgayLap>2026-12-05T08:35:00</NgayLap>
+    <TienSan>330000</TienSan>
+    <TienDichVu>190000</TienDichVu>
+    <GiamGia>20000</GiamGia>
+    <TongTien>500000</TongTien>
+    <PhuongThucThanhToan>Tiền mặt</PhuongThucThanhToan>
+    <TrangThaiThanhToan>Đã thanh toán</TrangThaiThanhToan>
+  </HoaDon>
+  <HoaDon>
+    <MaHoaDon>8</MaHoaDon>
+    <MaDatSan>8</MaDatSan>
+    <MaTaiKhoan>4</MaTaiKhoan>
+    <NgayLap>2026-12-07T18:35:00</NgayLap>
+    <TienSan>360000</TienSan>
+    <TienDichVu>200000</TienDichVu>
+    <GiamGia>0</GiamGia>
+    <TongTien>560000</TongTien>
+    <PhuongThucThanhToan>Ví điện tử</PhuongThucThanhToan>
+    <TrangThaiThanhToan>Đã thanh toán</TrangThaiThanhToan>
+  </HoaDon>
+  <HoaDon>
+    <MaHoaDon>9</MaHoaDon>
+    <MaDatSan>9</MaDatSan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <NgayLap>2026-12-09T20:35:00</NgayLap>
+    <TienSan>630000</TienSan>
+    <TienDichVu>200000</TienDichVu>
+    <GiamGia>30000</GiamGia>
+    <TongTien>800000</TongTien>
+    <PhuongThucThanhToan>Chuyển khoản</PhuongThucThanhToan>
+    <TrangThaiThanhToan>Đã thanh toán</TrangThaiThanhToan>
+  </HoaDon>
+  <HoaDon>
+    <MaHoaDon>10</MaHoaDon>
+    <MaDatSan>10</MaDatSan>
+    <MaTaiKhoan>4</MaTaiKhoan>
+    <NgayLap>2026-12-11T19:35:00</NgayLap>
+    <TienSan>675000</TienSan>
+    <TienDichVu>210000</TienDichVu>
+    <GiamGia>25000</GiamGia>
+    <TongTien>860000</TongTien>
+    <PhuongThucThanhToan>Tiền mặt</PhuongThucThanhToan>
+    <TrangThaiThanhToan>Đã thanh toán</TrangThaiThanhToan>
+  </HoaDon>
+</QuanLySanBong>

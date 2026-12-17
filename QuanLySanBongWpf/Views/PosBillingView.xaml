@@ -1,0 +1,201 @@
+<UserControl x:Class="QuanLySanBongWpf.Views.PosBillingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <TabControl x:Name="PosTabs" Style="{StaticResource ModernTabControlStyle}">
+        <!-- TAB 1: QUICK POS & CHECKOUT -->
+        <TabItem Header="Thu ngân &amp; POS dịch vụ" Style="{StaticResource ModernTabItemStyle}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="410"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- LEFT: UNPAID BOOKINGS + QUICK POS SERVICE TILES -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="240"/>
+                        <RowDefinition Height="14"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="14">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="False">
+                                <StackPanel DockPanel.Dock="Left">
+                                    <TextBlock Text="Phiếu đặt sân chưa lập hóa đơn" Style="{StaticResource SectionTitleStyle}"/>
+                                    <TextBlock Text="Chọn một phiếu bên dưới để gọi dịch vụ POS và thanh toán" Style="{StaticResource SubtitleTextStyle}"/>
+                                </StackPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" MinHeight="32" Padding="10,4"
+                                        Content="Làm mới" Click="BtnRefreshPos_Click"/>
+                            </DockPanel>
+
+                            <DataGrid x:Name="DgUnpaidBookings" Style="{StaticResource ModernDataGridStyle}"
+                                      AutoGenerateColumns="False" SelectionChanged="DgUnpaidBookings_SelectionChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Mã" Binding="{Binding MaDatSan}" Width="50"/>
+                                    <DataGridTextColumn Header="Khách hàng" Binding="{Binding TenKhachHang}" Width="1.3*"/>
+                                    <DataGridTextColumn Header="Sân" Binding="{Binding TenSan}" Width="80"/>
+                                    <DataGridTextColumn Header="Khung giờ" Binding="{Binding ThoiGianBatDau, StringFormat='dd/MM HH:mm'}" Width="100"/>
+                                    <DataGridTextColumn Header="Tiền sân" Binding="{Binding TienSan, StringFormat='{}{0:N0} đ'}" Width="96"/>
+                                    <DataGridTextColumn Header="Tiền DV" Binding="{Binding TienDichVu, StringFormat='{}{0:N0} đ'}" Width="92"/>
+                                    <DataGridTextColumn Header="Trạng thái" Binding="{Binding TrangThai}" Width="88"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="14">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="False">
+                                <StackPanel DockPanel.Dock="Left">
+                                    <TextBlock Text="Gọi nhanh dịch vụ POS (+1 mỗi lần bấm)" Style="{StaticResource SectionTitleStyle}"/>
+                                    <TextBlock Text="Tự động trừ tồn kho và cập nhật tổng tiền hóa đơn tức thì" Style="{StaticResource SubtitleTextStyle}"/>
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="SL mỗi lần thêm:" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <ComboBox x:Name="CboQuickQty" Style="{StaticResource ModernComboBoxStyle}" Width="66" MinHeight="32">
+                                        <ComboBoxItem Content="1" IsSelected="True"/>
+                                        <ComboBoxItem Content="2"/>
+                                        <ComboBoxItem Content="3"/>
+                                        <ComboBoxItem Content="5"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <UniformGrid x:Name="ServiceTilesGrid" Columns="3"/>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <!-- RIGHT: SERVICE CART + INVOICE CHECKOUT -->
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,10" LastChildFill="False">
+                            <StackPanel DockPanel.Dock="Left">
+                                <TextBlock x:Name="TxtSelectedBookingTitle" Text="Chưa chọn phiếu đặt sân" Style="{StaticResource SectionTitleStyle}"/>
+                                <TextBlock x:Name="TxtSelectedBookingSub" Text="Hãy chọn một phiếu ở bảng bên trái" Style="{StaticResource SubtitleTextStyle}"/>
+                            </StackPanel>
+                            <Button x:Name="BtnRemoveServiceLine" DockPanel.Dock="Right" Style="{StaticResource ChipButtonStyle}"
+                                    Content="Xóa dòng DV" Click="BtnRemoveServiceLine_Click" VerticalAlignment="Center"/>
+                        </DockPanel>
+
+                        <DataGrid x:Name="DgServiceCart" Grid.Row="1" Style="{StaticResource ModernDataGridStyle}"
+                                  AutoGenerateColumns="False" MinHeight="140" Margin="0,0,0,12">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Dịch vụ" Binding="{Binding TenDichVu}" Width="*"/>
+                                <DataGridTextColumn Header="SL" Binding="{Binding SoLuong}" Width="42"/>
+                                <DataGridTextColumn Header="Đơn giá" Binding="{Binding DonGiaApDung, StringFormat='{}{0:N0}'}" Width="74"/>
+                                <DataGridTextColumn Header="Thành tiền" Binding="{Binding ThanhTien, StringFormat='{}{0:N0} đ'}" Width="92"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <!-- BILLING SUMMARY -->
+                        <StackPanel Grid.Row="2">
+                            <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}"
+                                    BorderThickness="1" CornerRadius="10" Padding="13,11" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,6" LastChildFill="False">
+                                        <TextBlock DockPanel.Dock="Left" Text="Tiền thuê sân:" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="TxtBillPitch" DockPanel.Dock="Right" Text="0 đ" FontSize="13" FontWeight="SemiBold"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,6" LastChildFill="False">
+                                        <TextBlock DockPanel.Dock="Left" Text="Tiền dịch vụ:" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock x:Name="TxtBillService" DockPanel.Dock="Right" Text="0 đ" FontSize="13" FontWeight="SemiBold"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,8" LastChildFill="False">
+                                        <TextBlock DockPanel.Dock="Left" Text="Giảm giá (đ):" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                        <TextBox x:Name="TxtDiscount" DockPanel.Dock="Right" Style="{StaticResource ModernTextBoxStyle}"
+                                                 Width="125" MinHeight="30" Padding="8,4" Text="0" TextAlignment="Right"
+                                                 TextChanged="TxtDiscount_TextChanged"/>
+                                    </DockPanel>
+                                    <Border Height="1" Background="{DynamicResource BorderBrushDefault}" Margin="0,2,0,8"/>
+                                    <DockPanel LastChildFill="False">
+                                        <TextBlock DockPanel.Dock="Left" Text="TỔNG THANH TOÁN" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TxtBillTotal" DockPanel.Dock="Right" Text="0 đ" FontSize="20" FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryBrush}"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Phương thức" Style="{StaticResource FieldLabelStyle}"/>
+                                    <ComboBox x:Name="CboPayMethod" Style="{StaticResource ModernComboBoxStyle}">
+                                        <ComboBoxItem Content="Tiền mặt" IsSelected="True"/>
+                                        <ComboBoxItem Content="Chuyển khoản"/>
+                                        <ComboBoxItem Content="Ví điện tử"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Trạng thái" Style="{StaticResource FieldLabelStyle}"/>
+                                    <ComboBox x:Name="CboPayStatus" Style="{StaticResource ModernComboBoxStyle}">
+                                        <ComboBoxItem Content="Đã thanh toán" IsSelected="True"/>
+                                        <ComboBoxItem Content="Chưa thanh toán"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Grid>
+
+                            <Button x:Name="BtnCheckout" Style="{StaticResource PrimaryButtonStyle}" Height="40"
+                                    Content="Thanh toán &amp; Lập hóa đơn" Click="BtnCheckout_Click" Margin="0,0,0,8"/>
+
+                            <Button x:Name="BtnExportLatestInvoiceXslt" Style="{StaticResource SecondaryButtonStyle}"
+                                    Content="Xuất Hóa đơn HTML (XSLT) &amp; Mở trình duyệt" IsEnabled="False"
+                                    Click="BtnExportLatestInvoiceXslt_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </TabItem>
+
+        <!-- TAB 2: INVOICE HISTORY & XSLT EXPORT -->
+        <TabItem Header="Lịch sử hóa đơn &amp; In XSLT" Style="{StaticResource ModernTabItemStyle}">
+            <Border Style="{StaticResource CardStyle}" Padding="16">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+                        <StackPanel DockPanel.Dock="Left">
+                            <TextBlock Text="Danh sách hóa đơn đã lập" Style="{StaticResource SectionTitleStyle}"/>
+                            <TextBlock Text="Chọn bất kỳ hóa đơn nào để xuất phiếu in HTML chuẩn bằng XSLT (HoaDonThanhToan.xslt)" Style="{StaticResource SubtitleTextStyle}"/>
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnConfirmPaid" Style="{StaticResource InfoButtonStyle}" Content="Xác nhận đã thanh toán"
+                                    IsEnabled="False" Margin="0,0,8,0" Click="BtnConfirmPaid_Click"/>
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Content="Xuất Hóa đơn HTML (XSLT)" Click="BtnExportSelectedHistoryXslt_Click"/>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Làm mới" Margin="8,0,0,0" Click="BtnRefreshPos_Click"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DataGrid x:Name="DgInvoiceHistory" Style="{StaticResource ModernDataGridStyle}" AutoGenerateColumns="False"
+                              SelectionChanged="DgInvoiceHistory_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Mã HĐ" Binding="{Binding MaHoaDon}" Width="66"/>
+                            <DataGridTextColumn Header="Mã phiếu" Binding="{Binding MaDatSan}" Width="74"/>
+                            <DataGridTextColumn Header="Khách hàng" Binding="{Binding TenKhachHang}" Width="1.3*"/>
+                            <DataGridTextColumn Header="Sân" Binding="{Binding TenSan}" Width="86"/>
+                            <DataGridTextColumn Header="Ngày lập" Binding="{Binding NgayLap, StringFormat='dd/MM/yyyy HH:mm'}" Width="132"/>
+                            <DataGridTextColumn Header="Tiền sân" Binding="{Binding TienSan, StringFormat='{}{0:N0} đ'}" Width="98"/>
+                            <DataGridTextColumn Header="Tiền DV" Binding="{Binding TienDichVu, StringFormat='{}{0:N0} đ'}" Width="92"/>
+                            <DataGridTextColumn Header="Giảm giá" Binding="{Binding GiamGia, StringFormat='{}{0:N0} đ'}" Width="86"/>
+                            <DataGridTextColumn Header="Tổng tiền" Binding="{Binding TongTien, StringFormat='{}{0:N0} đ'}" Width="108"/>
+                            <DataGridTextColumn Header="Phương thức" Binding="{Binding PhuongThucThanhToan}" Width="110"/>
+                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding TrangThaiThanhToan}" Width="110"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </TabItem>
+    </TabControl>
+</UserControl>

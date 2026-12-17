@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QuanLySanBong>
+  <PhieuDatSan>
+    <MaDatSan>1</MaDatSan>
+    <MaKhachHang>1</MaKhachHang>
+    <MaSan>1</MaSan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <ThoiGianBatDau>2026-11-20T17:00:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-11-20T18:30:00</ThoiGianKetThuc>
+    <NgayDat>2026-11-19T09:00:00</NgayDat>
+    <DonGiaApDung>220000</DonGiaApDung>
+    <TienSan>330000</TienSan>
+    <TrangThai>Hoàn thành</TrangThai>
+    <GhiChu>Đội FC Cao Thắng đá giao hữu</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>2</MaDatSan>
+    <MaKhachHang>2</MaKhachHang>
+    <MaSan>6</MaSan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <ThoiGianBatDau>2026-11-22T18:00:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-11-22T19:30:00</ThoiGianKetThuc>
+    <NgayDat>2026-11-21T10:30:00</NgayDat>
+    <DonGiaApDung>420000</DonGiaApDung>
+    <TienSan>630000</TienSan>
+    <TrangThai>Hoàn thành</TrangThai>
+    <GhiChu>Trận giao lưu doanh nghiệp</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>3</MaDatSan>
+    <MaKhachHang>3</MaKhachHang>
+    <MaSan>2</MaSan>
+    <MaTaiKhoan>4</MaTaiKhoan>
+    <ThoiGianBatDau>2026-11-25T19:00:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-11-25T20:00:00</ThoiGianKetThuc>
+    <NgayDat>2026-11-24T14:00:00</NgayDat>
+    <DonGiaApDung>240000</DonGiaApDung>
+    <TienSan>240000</TienSan>
+    <TrangThai>Hoàn thành</TrangThai>
+    <GhiChu>Đặt cố định tối thứ Tư</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>4</MaDatSan>
+    <MaKhachHang>4</MaKhachHang>
+    <MaSan>7</MaSan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <ThoiGianBatDau>2026-11-28T16:30:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-11-28T18:00:00</ThoiGianKetThuc>
+    <NgayDat>2026-11-27T11:15:00</NgayDat>
+    <DonGiaApDung>450000</DonGiaApDung>
+    <TienSan>675000</TienSan>
+    <TrangThai>Hoàn thành</TrangThai>
+    <GhiChu>Giải phong trào cuối tuần</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>5</MaDatSan>
+    <MaKhachHang>5</MaKhachHang>
+    <MaSan>4</MaSan>
+    <MaTaiKhoan>4</MaTaiKhoan>
+    <ThoiGianBatDau>2026-12-01T17:30:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-12-01T19:00:00</ThoiGianKetThuc>
+    <NgayDat>2026-11-30T16:45:00</NgayDat>
+    <DonGiaApDung>260000</DonGiaApDung>
+    <TienSan>390000</TienSan>
+    <TrangThai>Hoàn thành</TrangThai>
+    <GhiChu>Khách quen đặt qua điện thoại</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>6</MaDatSan>
+    <MaKhachHang>6</MaKhachHang>
+    <MaSan>8</MaSan>
+    <MaTaiKhoan>2</MaTaiKhoan>
+    <ThoiGianBatDau>2026-12-03T18:30:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-12-03T20:30:00</ThoiGianKetThuc>
+    <NgayDat>2026-12-02T08:20:00</NgayDat>
+    <DonGiaApDung>500000</DonGiaApDung>
+    <TienSan>1000000</TienSan>
+    <TrangThai>Hoàn thành</TrangThai>
+    <GhiChu>Trận chung kết giải công ty</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>7</MaDatSan>
+    <MaKhachHang>7</MaKhachHang>
+    <MaSan>1</MaSan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <ThoiGianBatDau>2026-12-05T07:00:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-12-05T08:30:00</ThoiGianKetThuc>
+    <NgayDat>2026-12-04T19:00:00</NgayDat>
+    <DonGiaApDung>220000</DonGiaApDung>
+    <TienSan>330000</TienSan>
+    <TrangThai>Hoàn thành</TrangThai>
+    <GhiChu>Đá thể dục sáng thứ Bảy</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>8</MaDatSan>
+    <MaKhachHang>8</MaKhachHang>
+    <MaSan>2</MaSan>
+    <MaTaiKhoan>4</MaTaiKhoan>
+    <ThoiGianBatDau>2026-12-07T17:00:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-12-07T18:30:00</ThoiGianKetThuc>
+    <NgayDat>2026-12-06T15:10:00</NgayDat>
+    <DonGiaApDung>240000</DonGiaApDung>
+    <TienSan>360000</TienSan>
+    <TrangThai>Hoàn thành</TrangThai>
+    <GhiChu>Đội sinh viên SPKT</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>9</MaDatSan>
+    <MaKhachHang>9</MaKhachHang>
+    <MaSan>6</MaSan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <ThoiGianBatDau>2026-12-09T19:00:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-12-09T20:30:00</ThoiGianKetThuc>
+    <NgayDat>2026-12-08T12:00:00</NgayDat>
+    <DonGiaApDung>420000</DonGiaApDung>
+    <TienSan>630000</TienSan>
+    <TrangThai>Hoàn thành</TrangThai>
+    <GhiChu>Đặt sân 7 buổi tối</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>10</MaDatSan>
+    <MaKhachHang>10</MaKhachHang>
+    <MaSan>7</MaSan>
+    <MaTaiKhoan>4</MaTaiKhoan>
+    <ThoiGianBatDau>2026-12-11T18:00:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-12-11T19:30:00</ThoiGianKetThuc>
+    <NgayDat>2026-12-10T09:40:00</NgayDat>
+    <DonGiaApDung>450000</DonGiaApDung>
+    <TienSan>675000</TienSan>
+    <TrangThai>Hoàn thành</TrangThai>
+    <GhiChu>Đội FC Cẩm Lệ</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>11</MaDatSan>
+    <MaKhachHang>11</MaKhachHang>
+    <MaSan>3</MaSan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <ThoiGianBatDau>2026-12-13T17:00:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-12-13T18:30:00</ThoiGianKetThuc>
+    <NgayDat>2026-12-12T14:00:00</NgayDat>
+    <DonGiaApDung>250000</DonGiaApDung>
+    <TienSan>375000</TienSan>
+    <TrangThai>Đang đá</TrangThai>
+    <GhiChu>Đang thi đấu, thanh toán sau trận</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>12</MaDatSan>
+    <MaKhachHang>12</MaKhachHang>
+    <MaSan>1</MaSan>
+    <MaTaiKhoan>3</MaTaiKhoan>
+    <ThoiGianBatDau>2026-12-14T17:30:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-12-14T19:00:00</ThoiGianKetThuc>
+    <NgayDat>2026-12-12T16:00:00</NgayDat>
+    <DonGiaApDung>220000</DonGiaApDung>
+    <TienSan>330000</TienSan>
+    <TrangThai>Đã đặt</TrangThai>
+    <GhiChu>Đặt trước cho tối mai</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>13</MaDatSan>
+    <MaKhachHang>13</MaKhachHang>
+    <MaSan>6</MaSan>
+    <MaTaiKhoan>4</MaTaiKhoan>
+    <ThoiGianBatDau>2026-12-14T18:00:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-12-14T19:30:00</ThoiGianKetThuc>
+    <NgayDat>2026-12-12T17:30:00</NgayDat>
+    <DonGiaApDung>420000</DonGiaApDung>
+    <TienSan>630000</TienSan>
+    <TrangThai>Đã đặt</TrangThai>
+    <GhiChu>Yêu cầu chuẩn bị sẵn bóng số 5</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>14</MaDatSan>
+    <MaKhachHang>14</MaKhachHang>
+    <MaSan>8</MaSan>
+    <MaTaiKhoan>2</MaTaiKhoan>
+    <ThoiGianBatDau>2026-12-15T19:00:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-12-15T20:30:00</ThoiGianKetThuc>
+    <NgayDat>2026-12-12T18:00:00</NgayDat>
+    <DonGiaApDung>500000</DonGiaApDung>
+    <TienSan>750000</TienSan>
+    <TrangThai>Đã đặt</TrangThai>
+    <GhiChu>Đội FC Sơn Trà</GhiChu>
+  </PhieuDatSan>
+  <PhieuDatSan>
+    <MaDatSan>15</MaDatSan>
+    <MaKhachHang>15</MaKhachHang>
+    <MaSan>1</MaSan>
+    <MaTaiKhoan>4</MaTaiKhoan>
+    <ThoiGianBatDau>2026-12-14T17:30:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-12-14T19:00:00</ThoiGianKetThuc>
+    <NgayDat>2026-12-11T10:00:00</NgayDat>
+    <DonGiaApDung>220000</DonGiaApDung>
+    <TienSan>330000</TienSan>
+    <TrangThai>Đã hủy</TrangThai>
+    <GhiChu>Khách báo hủy sớm do bận việc</GhiChu>
+  </PhieuDatSan>
+</QuanLySanBong>

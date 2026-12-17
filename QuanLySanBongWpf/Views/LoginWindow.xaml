@@ -1,0 +1,136 @@
+<Window x:Class="QuanLySanBongWpf.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Đăng nhập — Sân Bóng Pro (XML Edition)"
+        Width="860" Height="565"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="{DynamicResource AppBgBrush}"
+        TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="370"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Brand Pitch Panel -->
+        <Border Grid.Column="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#064E3B" Offset="0"/>
+                    <GradientStop Color="#047857" Offset="0.6"/>
+                    <GradientStop Color="#059669" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid ClipToBounds="True">
+                <!-- Subtle Vector Football Pitch Blueprint Background -->
+                <Canvas Opacity="0.13" IsHitTestVisible="False">
+                    <Rectangle Canvas.Left="24" Canvas.Top="24" Width="322" Height="442" Stroke="White" StrokeThickness="2" RadiusX="8" RadiusY="8"/>
+                    <Line X1="24" Y1="245" X2="346" Y2="245" Stroke="White" StrokeThickness="2"/>
+                    <Ellipse Canvas.Left="135" Canvas.Top="195" Width="100" Height="100" Stroke="White" StrokeThickness="2"/>
+                    <Ellipse Canvas.Left="181" Canvas.Top="241" Width="8" Height="8" Fill="White"/>
+                    <Rectangle Canvas.Left="105" Canvas.Top="24" Width="160" Height="64" Stroke="White" StrokeThickness="2"/>
+                    <Rectangle Canvas.Left="105" Canvas.Top="402" Width="160" Height="64" Stroke="White" StrokeThickness="2"/>
+                </Canvas>
+
+                <DockPanel Margin="34,38" LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Top">
+                        <Border Width="52" Height="52" CornerRadius="14" Background="#24FFFFFF" HorizontalAlignment="Left" Margin="0,0,0,18">
+                            <Path Data="{StaticResource IconPitch}" Width="28" Height="28" Stretch="Uniform"
+                                  Stroke="#FFFFFF" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Sân Bóng Pro" FontSize="28" FontWeight="Bold" Foreground="#FFFFFF"/>
+                        <Border Background="#22FFFFFF" CornerRadius="6" Padding="8,3" HorizontalAlignment="Left" Margin="0,6,0,0">
+                            <TextBlock Text="XML TECHNOLOGY EDITION • WPF .NET 4.8" FontSize="10.5" FontWeight="SemiBold" Foreground="#D1FAE5"/>
+                        </Border>
+                        <TextBlock Text="Hệ thống quản lý đặt sân, dịch vụ POS, hóa đơn và xử lý dữ liệu XML toàn diện."
+                                   FontSize="13.5" Foreground="#ECFDF5" TextWrapping="Wrap" Margin="0,18,0,0" LineHeight="21"/>
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <TextBlock Text="CÔNG NGHỆ XML TÍCH HỢP" FontSize="10.5" FontWeight="Bold" Foreground="#A7F3D0" Margin="0,0,0,10"/>
+
+                        <Border Background="#1AFFFFFF" CornerRadius="8" Padding="11,8" Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconSync}" Width="14" Height="14" Stretch="Uniform" Stroke="#A7F3D0" StrokeThickness="2" VerticalAlignment="Center"/>
+                                <TextBlock Text="Đồng bộ SQL ↔ XML &amp; FOR XML AUTO" Foreground="#FFFFFF" FontSize="12.5" Margin="10,0,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#1AFFFFFF" CornerRadius="8" Padding="11,8" Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconShieldCheck}" Width="14" Height="14" Stretch="Uniform" Stroke="#A7F3D0" StrokeThickness="2" VerticalAlignment="Center"/>
+                                <TextBlock Text="Kiểm định XSD 7/7, DTD &amp; Live Sandbox" Foreground="#FFFFFF" FontSize="12.5" Margin="10,0,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#1AFFFFFF" CornerRadius="8" Padding="11,8">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconAnalytics}" Width="14" Height="14" Stretch="Uniform" Stroke="#A7F3D0" StrokeThickness="2" VerticalAlignment="Center"/>
+                                <TextBlock Text="DOM / XPath, XSLT → HTML &amp; LINQ to XML" Foreground="#FFFFFF" FontSize="12.5" Margin="10,0,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- Right Login Form Panel -->
+        <Grid Grid.Column="1" Background="{DynamicResource CardBgBrush}" Margin="0">
+            <StackPanel VerticalAlignment="Center" Margin="48,32">
+                <TextBlock Text="Đăng nhập hệ thống" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock Text="Nhập tài khoản Quản lý hoặc Nhân viên để tiếp tục làm việc."
+                           FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,24"/>
+
+                <TextBlock Text="Tên đăng nhập" Style="{StaticResource FieldLabelStyle}"/>
+                <TextBox x:Name="TxtUsername" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,14"
+                         KeyDown="Input_KeyDown"/>
+
+                <TextBlock Text="Mật khẩu" Style="{StaticResource FieldLabelStyle}"/>
+                <PasswordBox x:Name="TxtPassword" Style="{StaticResource ModernPasswordBoxStyle}" Margin="0,0,0,14"
+                             KeyDown="Input_KeyDown"/>
+
+                <!-- Inline Error Banner -->
+                <Border x:Name="ErrorBanner" Visibility="Collapsed" Background="{DynamicResource DangerSoftBrush}"
+                        BorderBrush="{DynamicResource DangerBrush}" BorderThickness="1" CornerRadius="8"
+                        Padding="12,9" Margin="0,0,0,14">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconShieldAlert}" Width="15" Height="15" Stretch="Uniform"
+                              Stroke="{DynamicResource DangerBrush}" StrokeThickness="2" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtError" Margin="8,0,0,0" FontSize="12.5" FontWeight="Medium"
+                                   Foreground="{DynamicResource DangerTextOnSoftBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <Button x:Name="BtnLogin" Style="{StaticResource PrimaryButtonStyle}" Height="42"
+                        Click="BtnLogin_Click" Margin="0,2,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="TxtBtnLogin" Text="Đăng nhập vào hệ thống" FontSize="14" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Quick Demo Chips -->
+                <Border Margin="0,22,0,0" Padding="14,12" CornerRadius="10"
+                        Background="{DynamicResource SurfaceSubtleBrush}"
+                        BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Tài khoản demo kiểm thử nhanh (bấm để điền):" FontSize="11.5"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                        <WrapPanel>
+                            <Button Style="{StaticResource ChipButtonStyle}" Margin="0,0,8,6" Click="ChipAdmin_Click">
+                                <TextBlock Text="Bùi Tá Lanh (Admin) • admin / admin123" FontSize="11.5"/>
+                            </Button>
+                            <Button Style="{StaticResource ChipButtonStyle}" Margin="0,0,8,6" Click="ChipQuanLy_Click">
+                                <TextBlock Text="Ngô Võ Quý (Quản lý) • quanly01 / 123456" FontSize="11.5"/>
+                            </Button>
+                            <Button Style="{StaticResource ChipButtonStyle}" Margin="0,0,0,0" Click="ChipStaff_Click">
+                                <TextBlock Text="Nhân viên • nhanvien01 / 123456" FontSize="11.5"/>
+                            </Button>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="ĐH Đà Nẵng — Trường ĐH Sư phạm Kỹ thuật • Môn Công nghệ XML"
+                           FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,22,0,0"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

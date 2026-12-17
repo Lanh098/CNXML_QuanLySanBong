@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<HoaDonChiTiet>
+  <ThongTinHoaDon>
+    <MaHoaDon>6</MaHoaDon>
+    <MaDatSan>6</MaDatSan>
+    <TenKhachHang>Võ Thành Đạt</TenKhachHang>
+    <SoDienThoai>0914111006</SoDienThoai>
+    <DiaChi>34 Ngô Quyền, Sơn Trà, Đà Nẵng</DiaChi>
+    <TenSan>Sân 7C</TenSan>
+    <LoaiSan>Sân 7 người</LoaiSan>
+    <ThoiGianBatDau>2026-12-03T18:30:00</ThoiGianBatDau>
+    <ThoiGianKetThuc>2026-12-03T20:30:00</ThoiGianKetThuc>
+    <DonGiaApDung>500000</DonGiaApDung>
+    <NhanVienThuNgan>Ngô Võ Quý</NhanVienThuNgan>
+    <NgayLap>2026-12-03T20:35:00</NgayLap>
+    <TienSan>1000000</TienSan>
+    <TienDichVu>435000</TienDichVu>
+    <GiamGia>35000</GiamGia>
+    <TongTien>1400000</TongTien>
+    <PhuongThucThanhToan>Chuyển khoản</PhuongThucThanhToan>
+    <TrangThaiThanhToan>Đã thanh toán</TrangThaiThanhToan>
+  </ThongTinHoaDon>
+  <DanhSachDichVu>
+    <DichVu>
+      <TenDichVu>Nước tăng lực Revive</TenDichVu>
+      <DonViTinh>Chai</DonViTinh>
+      <SoLuong>15</SoLuong>
+      <DonGiaApDung>15000</DonGiaApDung>
+      <ThanhTien>225000</ThanhTien>
+    </DichVu>
+    <DichVu>
+      <TenDichVu>Thuê áo bíp thi đấu (bộ 7 áo)</TenDichVu>
+      <DonViTinh>Bộ</DonViTinh>
+      <SoLuong>2</SoLuong>
+      <DonGiaApDung>30000</DonGiaApDung>
+      <ThanhTien>60000</ThanhTien>
+    </DichVu>
+    <DichVu>
+      <TenDichVu>Thuê trọng tài điều khiển trận</TenDichVu>
+      <DonViTinh>Trận</DonViTinh>
+      <SoLuong>1</SoLuong>
+      <DonGiaApDung>150000</DonGiaApDung>
+      <ThanhTien>150000</ThanhTien>
+    </DichVu>
+  </DanhSachDichVu>
+</HoaDonChiTiet>

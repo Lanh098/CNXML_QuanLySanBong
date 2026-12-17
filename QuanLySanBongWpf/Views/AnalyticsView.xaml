@@ -1,0 +1,151 @@
+<UserControl x:Class="QuanLySanBongWpf.Views.AnalyticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:QuanLySanBongWpf.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,4,14">
+            <!-- SOURCE SWITCHER & PARITY BAR -->
+            <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,14">
+                <DockPanel LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Nguồn truy vấn:" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}"
+                                BorderThickness="1" CornerRadius="9" Padding="3">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnSourceLinq" Style="{StaticResource PrimaryButtonStyle}" MinHeight="32" Padding="13,4"
+                                        Content="LINQ to XML (XDocument)" Click="BtnSourceLinq_Click"/>
+                                <Button x:Name="BtnSourceSql" Style="{StaticResource SecondaryButtonStyle}" MinHeight="32" Padding="13,4"
+                                        Margin="4,0,0,0" BorderThickness="0" Content="SQL Server (Stored Proc)" Click="BtnSourceSql_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Parity Verification Pill -->
+                        <Border x:Name="ParityPill" Margin="14,0,0,0" Background="{DynamicResource PrimarySoftBrush}"
+                                BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="1" CornerRadius="14" Padding="11,5" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Path x:Name="ParityIcon" Data="{StaticResource IconShieldCheck}" Width="14" Height="14" Stretch="Uniform"
+                                      Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="2" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TxtParityStatus" Text="Đối chiếu SQL = LINQ to XML • Khớp 100%" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextOnSoftBrush}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5"
+                                Content="Xuất HTML (XSLT)" Click="BtnExportRevenueXslt_Click"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- 4 KPI CARDS -->
+            <UniformGrid Columns="4" Margin="0,0,0,14">
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="TỔNG SỐ SÂN" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock x:Name="TxtStatSan" Text="0" Style="{StaticResource KpiValueStyle}" Margin="0,6,0,2"/>
+                        <TextBlock x:Name="TxtStatSourceTag1" Text="Đọc từ SanBong.xml" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="PHIẾU ĐẶT HIỆU LỰC" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock x:Name="TxtStatPhieu" Text="0" Style="{StaticResource KpiValueStyle}" Margin="0,6,0,2"/>
+                        <TextBlock x:Name="TxtStatPhieuSub" Text="Không tính phiếu đã hủy" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="DOANH THU ĐÃ THANH TOÁN" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock x:Name="TxtStatRevenue" Text="0 đ" Style="{StaticResource KpiValueStyle}" Foreground="{DynamicResource PrimaryBrush}" Margin="0,6,0,2"/>
+                        <TextBlock x:Name="TxtStatSourceTag2" Text="Tổng hợp bằng LINQ to XML" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="DỊCH VỤ BÁN CHẠY NHẤT" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock x:Name="TxtStatTopService" Text="—" FontSize="16" FontWeight="Bold" Margin="0,9,0,4"
+                                   Foreground="{DynamicResource InfoBrush}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="TxtStatTopServiceSub" Text="0 lượt sử dụng" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- ROW 2: REVENUE VERTICAL BAR CHART + REVENUE SHARE DONUT -->
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.25*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="0.75*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Biểu đồ doanh thu theo ngày" Style="{StaticResource SectionTitleStyle}"/>
+                        <TextBlock x:Name="TxtRevChartSub" Text="Nguồn: LINQ to XML (HoaDon.xml — GroupBy NgayLap)" Style="{StaticResource SubtitleTextStyle}" Margin="0,2,0,10"/>
+                        <controls:BarChartControl x:Name="ChartRevenueDaily" Height="220"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Cơ cấu doanh thu" Style="{StaticResource SectionTitleStyle}"/>
+                        <TextBlock Text="Tỷ trọng giữa Tiền thuê sân &amp; Tiền dịch vụ" Style="{StaticResource SubtitleTextStyle}" Margin="0,2,0,10"/>
+                        <controls:DonutChartControl x:Name="ChartRevenueShare" Height="220"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ROW 3: TOP PITCHES + TOP SERVICES + PAYMENT METHOD & STATUS -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Tần suất sử dụng sân bóng" Style="{StaticResource SectionTitleStyle}"/>
+                        <TextBlock Text="Xếp hạng số lượt đặt hiệu lực từng sân" Style="{StaticResource SubtitleTextStyle}" Margin="0,2,0,12"/>
+                        <controls:BarChartControl x:Name="ChartTopPitches" MinHeight="240"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Top dịch vụ được ưa chuộng" Style="{StaticResource SectionTitleStyle}"/>
+                        <TextBlock Text="Tổng số lượng tiêu thụ và doanh thu dịch vụ" Style="{StaticResource SubtitleTextStyle}" Margin="0,2,0,12"/>
+                        <controls:BarChartControl x:Name="ChartTopServices" MinHeight="240"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="4">
+                    <Border Style="{StaticResource CardStyle}" Padding="16" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Phương thức thanh toán" Style="{StaticResource SectionTitleStyle}"/>
+                            <TextBlock Text="Phân bổ theo hình thức thu ngân" Style="{StaticResource SubtitleTextStyle}" Margin="0,2,0,8"/>
+                            <controls:DonutChartControl x:Name="ChartPaymentMethods" Height="175"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Padding="14">
+                        <StackPanel>
+                            <TextBlock Text="Phân loại trạng thái phiếu đặt" Style="{StaticResource SectionTitleStyle}" FontSize="13.5" Margin="0,0,0,8"/>
+                            <DataGrid x:Name="DgStatusSummary" Style="{StaticResource ModernDataGridStyle}" AutoGenerateColumns="False" MaxHeight="165">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Trạng thái" Binding="{Binding TrangThai}" Width="*"/>
+                                    <DataGridTextColumn Header="Số phiếu" Binding="{Binding SoLuongPhieu}" Width="74"/>
+                                    <DataGridTextColumn Header="Tiền sân" Binding="{Binding TongTienSan, StringFormat='{}{0:N0} đ'}" Width="105"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QuanLySanBong>
+  <SanBong>
+    <MaSan>1</MaSan>
+    <TenSan>Sân 5A</TenSan>
+    <LoaiSan>Sân 5 người</LoaiSan>
+    <DonGiaTheoGio>220000</DonGiaTheoGio>
+    <TrangThai>Sẵn sàng</TrangThai>
+    <GhiChu>Cỏ nhân tạo tiêu chuẩn, gần cổng chính</GhiChu>
+  </SanBong>
+  <SanBong>
+    <MaSan>2</MaSan>
+    <TenSan>Sân 5B</TenSan>
+    <LoaiSan>Sân 5 người</LoaiSan>
+    <DonGiaTheoGio>240000</DonGiaTheoGio>
+    <TrangThai>Sẵn sàng</TrangThai>
+    <GhiChu>Có mái che lưới chống nắng, đèn LED mới</GhiChu>
+  </SanBong>
+  <SanBong>
+    <MaSan>3</MaSan>
+    <TenSan>Sân 5C</TenSan>
+    <LoaiSan>Sân 5 người</LoaiSan>
+    <DonGiaTheoGio>250000</DonGiaTheoGio>
+    <TrangThai>Đang sử dụng</TrangThai>
+    <GhiChu>Sân trung tâm, mặt cỏ êm</GhiChu>
+  </SanBong>
+  <SanBong>
+    <MaSan>4</MaSan>
+    <TenSan>Sân 5D</TenSan>
+    <LoaiSan>Sân 5 người</LoaiSan>
+    <DonGiaTheoGio>260000</DonGiaTheoGio>
+    <TrangThai>Sẵn sàng</TrangThai>
+    <GhiChu>Sân góc thoáng mát, có ghế chờ đội bóng</GhiChu>
+  </SanBong>
+  <SanBong>
+    <MaSan>5</MaSan>
+    <TenSan>Sân 5E</TenSan>
+    <LoaiSan>Sân 5 người</LoaiSan>
+    <DonGiaTheoGio>280000</DonGiaTheoGio>
+    <TrangThai>Bảo trì</TrangThai>
+    <GhiChu>Đang thay cỏ và bảo dưỡng hệ thống đèn</GhiChu>
+  </SanBong>
+  <SanBong>
+    <MaSan>6</MaSan>
+    <TenSan>Sân 7A</TenSan>
+    <LoaiSan>Sân 7 người</LoaiSan>
+    <DonGiaTheoGio>420000</DonGiaTheoGio>
+    <TrangThai>Sẵn sàng</TrangThai>
+    <GhiChu>Sân 7 tiêu chuẩn thi đấu phong trào</GhiChu>
+  </SanBong>
+  <SanBong>
+    <MaSan>7</MaSan>
+    <TenSan>Sân 7B</TenSan>
+    <LoaiSan>Sân 7 người</LoaiSan>
+    <DonGiaTheoGio>450000</DonGiaTheoGio>
+    <TrangThai>Sẵn sàng</TrangThai>
+    <GhiChu>Sân 7 chất lượng cao, có khán đài nhỏ</GhiChu>
+  </SanBong>
+  <SanBong>
+    <MaSan>8</MaSan>
+    <TenSan>Sân 7C</TenSan>
+    <LoaiSan>Sân 7 người</LoaiSan>
+    <DonGiaTheoGio>500000</DonGiaTheoGio>
+    <TrangThai>Sẵn sàng</TrangThai>
+    <GhiChu>Sân 7 VIP, hệ thống chiếu sáng chuẩn giải</GhiChu>
+  </SanBong>
+</QuanLySanBong>
