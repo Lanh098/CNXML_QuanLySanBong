@@ -38,7 +38,7 @@ namespace QuanLySanBongWpf.Business
         public static bool CanAccessTable(string tableName)
         {
             if (string.Equals(tableName, "TaiKhoan", StringComparison.OrdinalIgnoreCase) &&
-                SessionContext.CurrentUser != null && !SessionContext.IsQuanLy)
+                SessionContext.CurrentUser != null && !SessionContext.CanAccessTaiKhoanXml)
                 return false;
             return true;
         }
@@ -46,7 +46,7 @@ namespace QuanLySanBongWpf.Business
         private static void EnsureTableAccess(string tableName)
         {
             if (!CanAccessTable(tableName))
-                throw new UnauthorizedAccessException("Chỉ tài khoản vai trò 'Quản lý' mới được phép truy cập hoặc đồng bộ bảng TaiKhoan.");
+                throw new UnauthorizedAccessException("Chỉ tài khoản vai trò 'Admin' mới được phép truy cập hoặc đồng bộ bảng TaiKhoan.");
         }
 
         /// <summary>
@@ -210,6 +210,8 @@ namespace QuanLySanBongWpf.Business
         {
             if (!DanhSachBang.Contains(tableName))
                 throw new ArgumentException("Tên bảng không hợp lệ: " + tableName);
+            if (SessionContext.CurrentUser != null && !SessionContext.CanImportXmlToSql)
+                throw new UnauthorizedAccessException("Chỉ tài khoản 'Admin' hoặc 'Quản lý' mới được phép nhập XML vào SQL Server.");
             EnsureTableAccess(tableName);
 
             var result = new XmlSyncResult { TableName = tableName, FilePath = xmlFilePath, Success = false };

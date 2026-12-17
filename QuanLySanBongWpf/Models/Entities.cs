@@ -83,14 +83,6 @@ namespace QuanLySanBongWpf.Models
         public string TrangThaiThanhToan { get; set; }
     }
 
-    public class RssTinTuc
-    {
-        public string TieuDe { get; set; }
-        public string MoTa { get; set; }
-        public string NgayDang { get; set; }
-        public string DuongDan { get; set; }
-    }
-
     public class XmlTableSyncInfo
     {
         public string TableName { get; set; }
@@ -112,15 +104,6 @@ namespace QuanLySanBongWpf.Models
         public decimal Value { get; set; }
         public string ValueFormatted { get; set; }
         public string SubLabel { get; set; }
-    }
-
-    public class DonutSliceItem
-    {
-        public string Label { get; set; }
-        public decimal Value { get; set; }
-        public string ValueFormatted { get; set; }
-        public string ColorHex { get; set; }
-        public double Percentage { get; set; }
     }
 
     public class ComboOption

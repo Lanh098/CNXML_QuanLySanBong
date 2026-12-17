@@ -155,53 +155,31 @@ namespace QuanLySanBongWpf.Business
                 .ToList();
         }
 
-        public List<DonutSliceItem> ThongKeTyTrongDoanhThuTuXml()
-        {
-            var paid = LoadXml("HoaDon").Root.Elements("HoaDon")
-                .Where(h => (string)h.Element("TrangThaiThanhToan") == "Đã thanh toán").ToList();
-            decimal ts = paid.Sum(h => ParseDec(h.Element("TienSan")));
-            decimal tdv = paid.Sum(h => ParseDec(h.Element("TienDichVu")));
-            decimal sum = Math.Max(1, ts + tdv);
-            return new List<DonutSliceItem>
-            {
-                new DonutSliceItem { Label = "Tiền thuê sân", Value = ts, ValueFormatted = FormatVnd(ts), ColorHex = "#059669", Percentage = (double)(ts / sum) * 100.0 },
-                new DonutSliceItem { Label = "Tiền dịch vụ",  Value = tdv, ValueFormatted = FormatVnd(tdv), ColorHex = "#2563EB", Percentage = (double)(tdv / sum) * 100.0 }
-            };
-        }
-
-        public List<DonutSliceItem> ThongKePhuongThucThanhToanTuXml()
-        {
-            var paid = LoadXml("HoaDon").Root.Elements("HoaDon")
-                .Where(h => (string)h.Element("TrangThaiThanhToan") == "Đã thanh toán").ToList();
-            decimal total = Math.Max(1, paid.Sum(h => ParseDec(h.Element("TongTien"))));
-            string[] colors = { "#059669", "#2563EB", "#D97706", "#7C3AED" };
-
-            return paid.GroupBy(h => (string)h.Element("PhuongThucThanhToan"))
-                .Select(g => new { Name = g.Key, Sum = g.Sum(x => ParseDec(x.Element("TongTien"))) })
-                .OrderByDescending(x => x.Sum)
-                .Select((x, idx) => new DonutSliceItem
-                {
-                    Label = x.Name,
-                    Value = x.Sum,
-                    ValueFormatted = FormatVnd(x.Sum),
-                    ColorHex = colors[idx % colors.Length],
-                    Percentage = (double)(x.Sum / total) * 100.0
-                }).ToList();
-        }
-
-        public DataTable ThongKePhieuTheoTrangThaiTuXml()
+        public DataTable DoanhThuChiTietTheoNgayTuXml()
         {
             var dt = new DataTable();
-            dt.Columns.Add("TrangThai", typeof(string));
-            dt.Columns.Add("SoLuongPhieu", typeof(int));
+            dt.Columns.Add("Ngay", typeof(DateTime));
+            dt.Columns.Add("SoHoaDon", typeof(int));
             dt.Columns.Add("TongTienSan", typeof(decimal));
+            dt.Columns.Add("TongTienDichVu", typeof(decimal));
+            dt.Columns.Add("TongGiamGia", typeof(decimal));
+            dt.Columns.Add("TongDoanhThu", typeof(decimal));
 
-            var query = LoadXml("PhieuDatSan").Root.Elements("PhieuDatSan")
-                .GroupBy(p => (string)p.Element("TrangThai"))
-                .Select(g => new { TT = g.Key, Count = g.Count(), Sum = g.Sum(x => ParseDec(x.Element("TienSan"))) })
-                .OrderByDescending(x => x.Count);
+            var groups = LoadXml("HoaDon").Root.Elements("HoaDon")
+                .Where(h => (string)h.Element("TrangThaiThanhToan") == "Đã thanh toán")
+                .GroupBy(h => XmlConvert.ToDateTime((string)h.Element("NgayLap"), XmlDateTimeSerializationMode.Unspecified).Date)
+                .OrderBy(g => g.Key);
 
-            foreach (var r in query) dt.Rows.Add(r.TT, r.Count, r.Sum);
+            foreach (var g in groups)
+            {
+                dt.Rows.Add(
+                    g.Key,
+                    g.Count(),
+                    g.Sum(x => ParseDec(x.Element("TienSan"))),
+                    g.Sum(x => ParseDec(x.Element("TienDichVu"))),
+                    g.Sum(x => ParseDec(x.Element("GiamGia"))),
+                    g.Sum(x => ParseDec(x.Element("TongTien"))));
+            }
             return dt;
         }
 
@@ -210,5 +188,130 @@ namespace QuanLySanBongWpf.Business
 
         private static string FormatVnd(decimal v) =>
             string.Format(CultureInfo.GetCultureInfo("vi-VN"), "{0:N0} đ", v);
+
+        // ============================================================
+        // CHƯƠNG 4 — LINQ TO XML: THÊM / SỬA / XÓA & QUERY SYNTAX
+        // ============================================================
+        private static void EnsureLinqWriteAccess()
+        {
+            if (SessionContext.CurrentUser != null && !SessionContext.CanEditXmlDom)
+                throw new UnauthorizedAccessException("Chỉ tài khoản 'Admin' hoặc 'Quản lý' mới được phép sửa đổi tập tin XML bằng LINQ to XML.");
+        }
+
+        private static void SaveXDocumentUtf8(XDocument doc, string path)
+        {
+            var settings = new XmlWriterSettings
+            {
+                Encoding = new System.Text.UTF8Encoding(false),
+                Indent = true,
+                IndentChars = "  "
+            };
+            using (var writer = XmlWriter.Create(path, settings))
+            {
+                doc.Save(writer);
+            }
+        }
+
+        public void ThemSanBongLinq(SanBong san)
+        {
+            EnsureLinqWriteAccess();
+            string path = AppPaths.GetXmlPath("SanBong");
+            XDocument doc = File.Exists(path)
+                ? XDocument.Load(path)
+                : new XDocument(new XDeclaration("1.0", "utf-8", null), new XElement("QuanLySanBong"));
+
+            bool exists = (from s in doc.Root.Elements("SanBong")
+                           where (int?)s.Element("MaSan") == san.MaSan
+                           select s).Any();
+            if (exists)
+                throw new InvalidOperationException($"Mã sân {san.MaSan} đã tồn tại trong SanBong.xml.");
+
+            var node = new XElement("SanBong",
+                new XElement("MaSan", san.MaSan.ToString(CultureInfo.InvariantCulture)),
+                new XElement("TenSan", san.TenSan.Trim()),
+                new XElement("LoaiSan", san.LoaiSan),
+                new XElement("DonGiaTheoGio", san.DonGiaTheoGio.ToString("0", CultureInfo.InvariantCulture)),
+                new XElement("TrangThai", san.TrangThai));
+
+            if (!string.IsNullOrWhiteSpace(san.GhiChu))
+                node.Add(new XElement("GhiChu", san.GhiChu.Trim()));
+
+            doc.Root.Add(node);
+            SaveXDocumentUtf8(doc, path);
+        }
+
+        public void SuaSanBongLinq(SanBong san)
+        {
+            EnsureLinqWriteAccess();
+            string path = AppPaths.GetXmlPath("SanBong");
+            XDocument doc = LoadXml("SanBong");
+
+            XElement target = (from s in doc.Root.Elements("SanBong")
+                               where (int?)s.Element("MaSan") == san.MaSan
+                               select s).FirstOrDefault();
+            if (target == null)
+                throw new InvalidOperationException($"Không tìm thấy MaSan={san.MaSan} trong SanBong.xml.");
+
+            target.SetElementValue("TenSan", san.TenSan.Trim());
+            target.SetElementValue("LoaiSan", san.LoaiSan);
+            target.SetElementValue("DonGiaTheoGio", san.DonGiaTheoGio.ToString("0", CultureInfo.InvariantCulture));
+            target.SetElementValue("TrangThai", san.TrangThai);
+            target.SetElementValue("GhiChu", string.IsNullOrWhiteSpace(san.GhiChu) ? null : san.GhiChu.Trim());
+
+            SaveXDocumentUtf8(doc, path);
+        }
+
+        public void XoaSanBongLinq(int maSan)
+        {
+            EnsureLinqWriteAccess();
+            string path = AppPaths.GetXmlPath("SanBong");
+            XDocument doc = LoadXml("SanBong");
+
+            XElement target = (from s in doc.Root.Elements("SanBong")
+                               where (int?)s.Element("MaSan") == maSan
+                               select s).FirstOrDefault();
+            if (target == null)
+                throw new InvalidOperationException($"Không tìm thấy MaSan={maSan} để xóa bằng LINQ to XML.");
+
+            target.Remove();
+            SaveXDocumentUtf8(doc, path);
+        }
+
+        /// <summary>
+        /// Minh họa cú pháp LINQ Query Syntax (from ... where ... orderby ... select ...) theo Chương 4.
+        /// </summary>
+        public DataTable TimKiemSanBongQuerySyntax(string loaiSan = null, decimal giaToiThieu = 0)
+        {
+            XDocument doc = LoadXml("SanBong");
+            var query = from s in doc.Root.Elements("SanBong")
+                        let donGia = ParseDec(s.Element("DonGiaTheoGio"))
+                        let loai = (string)s.Element("LoaiSan") ?? ""
+                        where (string.IsNullOrWhiteSpace(loaiSan) || loaiSan == "Tất cả" || loai == loaiSan)
+                              && donGia >= giaToiThieu
+                        orderby donGia descending, (string)s.Element("TenSan") ascending
+                        select new
+                        {
+                            MaSan = (int?)s.Element("MaSan") ?? 0,
+                            TenSan = (string)s.Element("TenSan") ?? "",
+                            LoaiSan = loai,
+                            DonGiaTheoGio = donGia,
+                            TrangThai = (string)s.Element("TrangThai") ?? "",
+                            GhiChu = (string)s.Element("GhiChu") ?? ""
+                        };
+
+            var dt = new DataTable("KetQuaLinqQuery");
+            dt.Columns.Add("MaSan", typeof(int));
+            dt.Columns.Add("TenSan", typeof(string));
+            dt.Columns.Add("LoaiSan", typeof(string));
+            dt.Columns.Add("DonGiaTheoGio", typeof(decimal));
+            dt.Columns.Add("TrangThai", typeof(string));
+            dt.Columns.Add("GhiChu", typeof(string));
+
+            foreach (var item in query)
+            {
+                dt.Rows.Add(item.MaSan, item.TenSan, item.LoaiSan, item.DonGiaTheoGio, item.TrangThai, item.GhiChu);
+            }
+            return dt;
+        }
     }
 }

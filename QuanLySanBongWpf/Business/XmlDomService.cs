@@ -70,8 +70,15 @@ namespace QuanLySanBongWpf.Business
             return dt;
         }
 
+        private static void EnsureDomWriteAccess()
+        {
+            if (SessionContext.CurrentUser != null && !SessionContext.CanEditXmlDom)
+                throw new UnauthorizedAccessException("Chỉ tài khoản 'Admin' hoặc 'Quản lý' mới được phép thêm/sửa/xóa node DOM trên tệp XML.");
+        }
+
         public void ThemSanBongXml(SanBong san)
         {
+            EnsureDomWriteAccess();
             XmlDocument doc = LoadDocument(SanBongXmlPath);
             if (doc.SelectSingleNode($"/QuanLySanBong/SanBong[MaSan='{san.MaSan}']") != null)
                 throw new InvalidOperationException($"Mã sân {san.MaSan} đã tồn tại trong SanBong.xml.");
@@ -89,6 +96,7 @@ namespace QuanLySanBongWpf.Business
 
         public void SuaSanBongXml(SanBong san)
         {
+            EnsureDomWriteAccess();
             XmlDocument doc = LoadDocument(SanBongXmlPath);
             XmlNode target = doc.SelectSingleNode($"/QuanLySanBong/SanBong[MaSan='{san.MaSan}']");
             if (target == null) throw new InvalidOperationException($"Không tìm thấy MaSan={san.MaSan} trong SanBong.xml.");
@@ -103,6 +111,7 @@ namespace QuanLySanBongWpf.Business
 
         public void XoaSanBongXml(int maSan)
         {
+            EnsureDomWriteAccess();
             XmlDocument doc = LoadDocument(SanBongXmlPath);
             XmlNode target = doc.SelectSingleNode($"/QuanLySanBong/SanBong[MaSan='{maSan}']");
             if (target == null) throw new InvalidOperationException($"Không tìm thấy MaSan={maSan} để xóa.");
@@ -141,8 +150,21 @@ namespace QuanLySanBongWpf.Business
                 var cols = new List<string>();
                 foreach (XmlNode n in nodes)
                 {
-                    if (HasElementChildren(n))
+                    if (n.NodeType == XmlNodeType.Attribute)
                     {
+                        if (!cols.Contains("ThuocTinh")) cols.Add("ThuocTinh");
+                        if (!cols.Contains("GiaTri")) cols.Add("GiaTri");
+                    }
+                    else if (HasElementChildren(n) || (n.Attributes != null && n.Attributes.Count > 0))
+                    {
+                        if (n.Attributes != null)
+                        {
+                            foreach (XmlAttribute a in n.Attributes)
+                            {
+                                string attrCol = "@" + a.Name;
+                                if (!cols.Contains(attrCol)) cols.Add(attrCol);
+                            }
+                        }
                         foreach (XmlNode c in n.ChildNodes)
                             if (c.NodeType == XmlNodeType.Element && !cols.Contains(c.Name)) cols.Add(c.Name);
                     }
@@ -157,9 +179,20 @@ namespace QuanLySanBongWpf.Business
                 foreach (XmlNode n in nodes)
                 {
                     DataRow dr = dt.NewRow();
-                    if (HasElementChildren(n))
+                    if (n.NodeType == XmlNodeType.Attribute)
                     {
-                        foreach (string col in cols) dr[col] = n[col]?.InnerText ?? "";
+                        dr["ThuocTinh"] = "@" + n.Name;
+                        dr["GiaTri"] = n.Value;
+                    }
+                    else if (HasElementChildren(n) || (n.Attributes != null && n.Attributes.Count > 0))
+                    {
+                        foreach (string col in cols)
+                        {
+                            if (col.StartsWith("@"))
+                                dr[col] = n.Attributes?[col.Substring(1)]?.Value ?? "";
+                            else
+                                dr[col] = n[col]?.InnerText ?? "";
+                        }
                     }
                     else
                     {
@@ -205,6 +238,66 @@ namespace QuanLySanBongWpf.Business
             XmlNode c = parent[name];
             if (c == null) { c = doc.CreateElement(name); parent.AppendChild(c); }
             c.InnerText = value ?? "";
+        }
+
+        // ============================================================
+        // BÀI THỰC HÀNH 1 & 2 (CHƯƠNG 2): GetElementsByTagName, GetAttribute, SetAttribute
+        // ============================================================
+        public DataTable DocSanBongThuocTinh(string xmlFilePath = null)
+        {
+            string path = string.IsNullOrWhiteSpace(xmlFilePath) ? AppPaths.GetXmlPath("SanBong_Attr") : xmlFilePath;
+            var dt = new DataTable("SanBong_Attr");
+            dt.Columns.Add("@maSan", typeof(string));
+            dt.Columns.Add("TenSan", typeof(string));
+            dt.Columns.Add("@loaiSan", typeof(string));
+            dt.Columns.Add("DonGia", typeof(string));
+            dt.Columns.Add("@donVi", typeof(string));
+            dt.Columns.Add("@trangThai", typeof(string));
+            dt.Columns.Add("GhiChu", typeof(string));
+
+            if (!File.Exists(path)) return dt;
+
+            XmlDocument doc = LoadDocument(path);
+            XmlNodeList list = doc.GetElementsByTagName("SanBong");
+            foreach (XmlElement el in list)
+            {
+                string ma = el.GetAttribute("maSan");
+                string loai = el.GetAttribute("loaiSan");
+                string tt = el.GetAttribute("trangThai");
+                string ten = el["TenSan"]?.InnerText ?? "";
+                XmlElement donGiaEl = el["DonGia"];
+                string gia = donGiaEl?.InnerText ?? "";
+                string donVi = donGiaEl != null ? donGiaEl.GetAttribute("donVi") : "";
+                string ghiChu = el["GhiChu"]?.InnerText ?? "";
+                dt.Rows.Add(ma, ten, loai, gia, donVi, tt, ghiChu);
+            }
+            return dt;
+        }
+
+        public void CapNhatThuocTinhSanBong(string maSan, string loaiSan, string trangThai, string xmlFilePath = null)
+        {
+            EnsureDomWriteAccess();
+            string path = string.IsNullOrWhiteSpace(xmlFilePath) ? AppPaths.GetXmlPath("SanBong_Attr") : xmlFilePath;
+            if (!File.Exists(path))
+                throw new FileNotFoundException("Không tìm thấy tập tin SanBong_Attr.xml.", path);
+
+            XmlDocument doc = LoadDocument(path);
+            XmlNodeList list = doc.GetElementsByTagName("SanBong");
+            XmlElement matched = null;
+            foreach (XmlElement el in list)
+            {
+                if (string.Equals(el.GetAttribute("maSan"), maSan?.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    matched = el;
+                    break;
+                }
+            }
+            if (matched == null)
+                throw new InvalidOperationException($"Không tìm thấy phần tử <SanBong maSan=\"{maSan}\"> trong SanBong_Attr.xml.");
+
+            if (!string.IsNullOrWhiteSpace(loaiSan)) matched.SetAttribute("loaiSan", loaiSan.Trim());
+            if (!string.IsNullOrWhiteSpace(trangThai)) matched.SetAttribute("trangThai", trangThai.Trim());
+            SaveDocumentUtf8(doc, path);
         }
     }
 }

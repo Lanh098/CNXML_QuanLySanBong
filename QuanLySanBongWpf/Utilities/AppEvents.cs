@@ -13,12 +13,6 @@ namespace QuanLySanBongWpf.Utilities
 
     public static class AppEvents
     {
-        /// <summary>
-        /// Mặc định TẮT khi khởi động để không ghi đè mất các thử nghiệm DOM/XSD trong XML Studio.
-        /// Khi người dùng bật công tắc trên Topbar, mỗi thao tác thay đổi dữ liệu SQL sẽ tự đồng bộ bảng đó sang XML.
-        /// </summary>
-        public static bool AutoSyncXml { get; set; } = false;
-
         public static event Action<string> DataChanged;
         public static event Action<string, string, ToastKind> ToastRequested;
         public static event Action<string, object> NavigationRequested;
