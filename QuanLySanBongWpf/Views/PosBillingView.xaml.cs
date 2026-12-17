@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using QuanLySanBongWpf.Business;
 using QuanLySanBongWpf.DataAccess;
+using QuanLySanBongWpf.Models;
 using QuanLySanBongWpf.Utilities;
 
 namespace QuanLySanBongWpf.Views
@@ -27,7 +29,18 @@ namespace QuanLySanBongWpf.Views
         {
             InitializeComponent();
             if (parameter is int id) _initialBookingId = id;
-            Loaded += (s, e) => RefreshAll(_initialBookingId);
+            Loaded += (s, e) =>
+            {
+                UpdateResponsiveLayout(ActualWidth);
+                RefreshAll(_initialBookingId);
+            };
+            SizeChanged += (s, e) => UpdateResponsiveLayout(e.NewSize.Width);
+        }
+
+        private void UpdateResponsiveLayout(double width)
+        {
+            if (width <= 0 || PosCheckoutColumn == null) return;
+            PosCheckoutColumn.Width = new GridLength(width < 940 ? 335 : (width < 1100 ? 372 : 400));
         }
 
         private void RefreshAll(int? selectBookingId = null)
@@ -37,7 +50,7 @@ namespace QuanLySanBongWpf.Views
                 DataTable unpaid = _phieuDal.GetChuaLapHoaDon();
                 DgUnpaidBookings.ItemsSource = unpaid.DefaultView;
                 DgInvoiceHistory.ItemsSource = _hoaDonDal.GetDanhSachDayDu().DefaultView;
-                RenderServiceTiles();
+                LoadServiceDropdown();
 
                 if (selectBookingId.HasValue)
                 {
@@ -61,92 +74,54 @@ namespace QuanLySanBongWpf.Views
             }
             catch (Exception ex)
             {
-                AppEvents.ShowToast("Lỗi tải dữ liệu POS", ex.Message, ToastKind.Error);
+                AppEvents.ShowToast("Lỗi tải dữ liệu hóa đơn", ex.Message, ToastKind.Error);
             }
         }
 
-        private void RenderServiceTiles()
+        private void LoadServiceDropdown()
         {
-            ServiceTilesGrid.Children.Clear();
             DataTable dtDv = _dichVuDal.GetDangKinhDoanh();
+            var list = new List<ComboOption>();
             foreach (DataRow r in dtDv.Rows)
             {
-                int maDv = Convert.ToInt32(r["MaDichVu"]);
-                string ten = r["TenDichVu"].ToString();
-                string dvt = r["DonViTinh"].ToString();
+                int ma = Convert.ToInt32(r["MaDichVu"]);
                 decimal gia = Convert.ToDecimal(r["DonGia"]);
-                int ton = Convert.ToInt32(r["SoLuongTon"]);
-
-                var tile = new Border
+                list.Add(new ComboOption
                 {
-                    Margin = new Thickness(0, 0, 8, 8),
-                    CornerRadius = new CornerRadius(10),
-                    BorderThickness = new Thickness(1),
-                    Padding = new Thickness(11, 9, 11, 9)
-                };
-                tile.SetResourceReference(Border.BackgroundProperty, "SurfaceSubtleBrush");
-                tile.SetResourceReference(Border.BorderBrushProperty, "BorderBrushDefault");
-
-                var stack = new StackPanel();
-                var nameTb = new TextBlock
-                {
-                    Text = ten,
-                    FontSize = 12.5,
-                    FontWeight = FontWeights.SemiBold,
-                    TextTrimming = TextTrimming.CharacterEllipsis
-                };
-                nameTb.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
-                stack.Children.Add(nameTb);
-
-                var metaRow = new DockPanel { Margin = new Thickness(0, 4, 0, 8) };
-                var stockTb = new TextBlock { Text = $"Tồn: {ton}", FontSize = 11 };
-                stockTb.SetResourceReference(TextBlock.ForegroundProperty, "TextMutedBrush");
-                DockPanel.SetDock(stockTb, Dock.Right);
-                metaRow.Children.Add(stockTb);
-
-                var priceTb = new TextBlock
-                {
-                    Text = $"{gia:N0} đ/{dvt}",
-                    FontSize = 11.5,
-                    FontWeight = FontWeights.Bold
-                };
-                priceTb.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryBrush");
-                metaRow.Children.Add(priceTb);
-                stack.Children.Add(metaRow);
-
-                var btnAdd = new Button
-                {
-                    Content = "+ Thêm vào phiếu",
-                    Style = (Style)FindResource("SecondaryButtonStyle"),
-                    MinHeight = 29,
-                    Padding = new Thickness(8, 3, 8, 3),
-                    FontSize = 11.5
-                };
-                btnAdd.Click += (s, e) => QuickAddService(maDv, ten);
-                stack.Children.Add(btnAdd);
-
-                tile.Child = stack;
-                ServiceTilesGrid.Children.Add(tile);
+                    Value = ma,
+                    Display = $"{r["TenDichVu"]} — {gia:N0} đ/{r["DonViTinh"]} (Tồn: {r["SoLuongTon"]})"
+                });
             }
+            CboServiceSelect.ItemsSource = list;
+            if (list.Count > 0 && CboServiceSelect.SelectedIndex < 0) CboServiceSelect.SelectedIndex = 0;
         }
 
-        private void QuickAddService(int maDichVu, string tenDv)
+        private void BtnAddSelectedService_Click(object sender, RoutedEventArgs e)
         {
             if (!_selectedBookingId.HasValue)
             {
-                AppEvents.ShowToast("Chưa chọn phiếu", "Hãy chọn một phiếu đặt sân ở bảng trên trước khi gọi dịch vụ.", ToastKind.Warning);
+                AppEvents.ShowToast("Chưa chọn phiếu", "Hãy chọn một phiếu đặt sân ở bảng trên trước khi thêm dịch vụ.", ToastKind.Warning);
                 return;
             }
-            int qty = 1;
-            if (CboQuickQty.SelectedItem is ComboBoxItem ci && int.TryParse(ci.Content?.ToString(), out int parsed)) qty = parsed;
+            if (CboServiceSelect.SelectedValue == null)
+            {
+                AppEvents.ShowToast("Chưa chọn dịch vụ", "Vui lòng chọn dịch vụ cần thêm.", ToastKind.Warning);
+                return;
+            }
+            if (!int.TryParse(TxtServiceQty.Text.Trim(), out int qty) || qty <= 0)
+            {
+                AppEvents.ShowToast("Số lượng không hợp lệ", "Vui lòng nhập số lượng > 0.", ToastKind.Warning);
+                return;
+            }
 
             try
             {
-                _ctdvDal.ThemChiTiet(_selectedBookingId.Value, maDichVu, qty);
+                int maDv = Convert.ToInt32(CboServiceSelect.SelectedValue);
+                _ctdvDal.ThemChiTiet(_selectedBookingId.Value, maDv, qty);
                 AppEvents.RaiseDataChanged("ALL");
-                AppEvents.ShowToast("Đã thêm dịch vụ POS", $"+{qty} {tenDv} vào Phiếu #{_selectedBookingId.Value}.", ToastKind.Success);
-                int currentId = _selectedBookingId.Value;
-                RefreshAll(currentId);
+                AppEvents.ShowToast("Đã thêm dịch vụ", $"Đã thêm số lượng {qty} vào Phiếu #{_selectedBookingId.Value}.", ToastKind.Success);
+                TxtServiceQty.Text = "1";
+                RefreshAll(_selectedBookingId.Value);
             }
             catch (Exception ex)
             {
@@ -191,12 +166,16 @@ namespace QuanLySanBongWpf.Views
 
         private void UpdateBillTotals()
         {
-            decimal giam = decimal.TryParse(TxtDiscount.Text.Replace(",", "").Replace(".", "").Trim(), out decimal g) && g >= 0 ? g : 0;
-            decimal total = Math.Max(0, _currentPitchFee + _currentServiceFee - giam);
+            decimal giamGia = 0;
+            if (!string.IsNullOrWhiteSpace(TxtDiscount?.Text) && AppEvents.ParseMoney(TxtDiscount.Text, out decimal parsed) && parsed >= 0)
+            {
+                giamGia = parsed;
+            }
+            decimal tong = Math.Max(0, _currentPitchFee + _currentServiceFee - giamGia);
             var vi = CultureInfo.GetCultureInfo("vi-VN");
             TxtBillPitch.Text = string.Format(vi, "{0:N0} đ", _currentPitchFee);
             TxtBillService.Text = string.Format(vi, "{0:N0} đ", _currentServiceFee);
-            TxtBillTotal.Text = string.Format(vi, "{0:N0} đ", total);
+            TxtBillTotal.Text = string.Format(vi, "{0:N0} đ", tong);
         }
 
         private void TxtDiscount_TextChanged(object sender, TextChangedEventArgs e)
@@ -208,11 +187,17 @@ namespace QuanLySanBongWpf.Views
         {
             if (!(DgServiceCart.SelectedItem is DataRowView drv))
             {
-                AppEvents.ShowToast("Chọn dòng dịch vụ", "Vui lòng chọn một dòng trong giỏ dịch vụ để xóa.", ToastKind.Warning);
+                AppEvents.ShowToast("Chọn dòng dịch vụ", "Vui lòng chọn một dòng trong danh sách dịch vụ để xóa.", ToastKind.Warning);
                 return;
             }
-            if (MessageBox.Show($"Bạn có chắc muốn xóa '{drv["TenDichVu"]}' khỏi phiếu và hoàn lại tồn kho?",
-                "Xác nhận xóa dịch vụ", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (!ConfirmDialog.ShowConfirm(
+                this,
+                "Xác nhận xóa dịch vụ",
+                $"Bạn có chắc chắn muốn xóa '{drv["TenDichVu"]}' khỏi phiếu hiện tại?",
+                confirmText: "Xóa dịch vụ",
+                cancelText: "Giữ lại",
+                kind: ConfirmDialogKind.Danger,
+                detailNote: "Số lượng dịch vụ đã chọn sẽ được tự động hoàn trả lại tồn kho."))
                 return;
 
             try
@@ -220,11 +205,8 @@ namespace QuanLySanBongWpf.Views
                 int maCt = Convert.ToInt32(drv["MaChiTietDichVu"]);
                 _ctdvDal.XoaChiTiet(maCt);
                 AppEvents.RaiseDataChanged("ALL");
-                AppEvents.ShowToast("Đã xóa & hoàn kho", $"Đã xóa '{drv["TenDichVu"]}' và hoàn tồn kho.", ToastKind.Info);
-                if (_selectedBookingId.HasValue)
-                {
-                    RefreshAll(_selectedBookingId.Value);
-                }
+                AppEvents.ShowToast("Đã xóa dịch vụ", $"Đã xóa '{drv["TenDichVu"]}' và hoàn tồn kho.", ToastKind.Info);
+                if (_selectedBookingId.HasValue) RefreshAll(_selectedBookingId.Value);
             }
             catch (Exception ex)
             {
@@ -236,7 +218,7 @@ namespace QuanLySanBongWpf.Views
         {
             if (!_selectedBookingId.HasValue)
             {
-                AppEvents.ShowToast("Chưa chọn phiếu", "Vui lòng chọn một phiếu đặt sân để thanh toán.", ToastKind.Warning);
+                AppEvents.ShowToast("Chưa chọn phiếu", "Vui lòng chọn một phiếu đặt sân để lập hóa đơn.", ToastKind.Warning);
                 return;
             }
             decimal giamGia = 0;
@@ -252,17 +234,16 @@ namespace QuanLySanBongWpf.Views
             }
 
             string method = (CboPayMethod.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Tiền mặt";
-            string status = (CboPayStatus.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Đã thanh toán";
 
             try
             {
                 int maTk = SessionContext.CurrentUser?.MaTaiKhoan ?? 1;
-                int hdId = _hoaDonDal.LapHoaDon(_selectedBookingId.Value, maTk, giamGia, method, status);
+                int hdId = _hoaDonDal.LapHoaDon(_selectedBookingId.Value, maTk, giamGia, method, "Đã thanh toán");
                 _lastCreatedInvoiceId = hdId;
                 BtnExportLatestInvoiceXslt.IsEnabled = true;
 
                 AppEvents.RaiseDataChanged("ALL");
-                AppEvents.ShowToast("Lập hóa đơn thành công", $"Đã tạo Hóa đơn #{hdId}. Bạn có thể xuất HTML qua XSLT ngay!", ToastKind.Success);
+                AppEvents.ShowToast("Lập hóa đơn thành công", $"Đã tạo Hóa đơn #{hdId}. Bấm 'Xuất Hóa đơn HTML5 (XSLT)' để xem phiếu in.", ToastKind.Success);
                 TxtDiscount.Text = "0";
                 RefreshAll(null);
             }
@@ -274,8 +255,7 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnExportLatestInvoiceXslt_Click(object sender, RoutedEventArgs e)
         {
-            if (!_lastCreatedInvoiceId.HasValue) return;
-            ExportInvoiceXslt(_lastCreatedInvoiceId.Value);
+            if (_lastCreatedInvoiceId.HasValue) ExportInvoiceXslt(_lastCreatedInvoiceId.Value);
         }
 
         private void DgInvoiceHistory_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -283,11 +263,12 @@ namespace QuanLySanBongWpf.Views
             if (DgInvoiceHistory.SelectedItem is DataRowView drv)
             {
                 string st = drv["TrangThaiThanhToan"]?.ToString() ?? "";
-                BtnConfirmPaid.IsEnabled = string.Equals(st, "Chưa thanh toán", StringComparison.OrdinalIgnoreCase);
+                BtnConfirmPaid.Visibility = string.Equals(st, "Chưa thanh toán", StringComparison.OrdinalIgnoreCase)
+                    ? Visibility.Visible : Visibility.Collapsed;
             }
             else
             {
-                BtnConfirmPaid.IsEnabled = false;
+                BtnConfirmPaid.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -295,15 +276,21 @@ namespace QuanLySanBongWpf.Views
         {
             if (!(DgInvoiceHistory.SelectedItem is DataRowView drv)) return;
             int maHd = Convert.ToInt32(drv["MaHoaDon"]);
-            if (MessageBox.Show($"Xác nhận đã thu đủ tiền cho Hóa đơn #{maHd} ({drv["TenKhachHang"]})?",
-                "Xác nhận thanh toán", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (!ConfirmDialog.ShowConfirm(
+                this,
+                "Xác nhận thu đủ tiền hóa đơn",
+                $"Xác nhận đã thu đủ tiền cho Hóa đơn #{maHd} ({drv["TenKhachHang"]})?",
+                confirmText: "Xác nhận đã thu",
+                cancelText: "Để sau",
+                kind: ConfirmDialogKind.Primary,
+                detailNote: "Hóa đơn sẽ chuyển sang trạng thái 'Đã thanh toán' và hoàn thành phiếu đặt sân."))
                 return;
 
             try
             {
                 _hoaDonDal.XacNhanThanhToan(maHd);
                 AppEvents.RaiseDataChanged("ALL");
-                AppEvents.ShowToast("Đã xác nhận thanh toán", $"Hóa đơn #{maHd} đã chuyển sang 'Đã thanh toán' và hoàn thành phiếu đặt.", ToastKind.Success);
+                AppEvents.ShowToast("Đã xác nhận thanh toán", $"Hóa đơn #{maHd} đã chuyển sang 'Đã thanh toán'.", ToastKind.Success);
                 RefreshAll(_selectedBookingId);
             }
             catch (Exception ex)
@@ -314,12 +301,14 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnExportSelectedHistoryXslt_Click(object sender, RoutedEventArgs e)
         {
-            if (!(DgInvoiceHistory.SelectedItem is DataRowView drv))
+            if (DgInvoiceHistory.SelectedItem is DataRowView drv)
             {
-                AppEvents.ShowToast("Chọn hóa đơn", "Vui lòng chọn một hóa đơn trong bảng lịch sử.", ToastKind.Warning);
-                return;
+                ExportInvoiceXslt(Convert.ToInt32(drv["MaHoaDon"]));
             }
-            ExportInvoiceXslt(Convert.ToInt32(drv["MaHoaDon"]));
+            else
+            {
+                AppEvents.ShowToast("Chưa chọn hóa đơn", "Hãy chọn một hóa đơn trong bảng lịch sử để xuất HTML qua XSLT.", ToastKind.Warning);
+            }
         }
 
         private void ExportInvoiceXslt(int maHoaDon)
@@ -328,11 +317,11 @@ namespace QuanLySanBongWpf.Views
             {
                 string htmlPath = _xsltService.XuatHoaDonThanhToanHtml(maHoaDon);
                 _xsltService.MoTrongTrinhDuyet(htmlPath);
-                AppEvents.ShowToast("Xuất XSLT → HTML thành công", $"Đã xuất Hóa đơn #{maHoaDon} bằng HoaDonThanhToan.xslt.", ToastKind.Success);
+                AppEvents.ShowToast("Xuất hóa đơn XSLT thành công", $"Đã chuyển đổi Hóa đơn #{maHoaDon} sang HTML5 bằng HoaDonThanhToan.xslt.");
             }
             catch (Exception ex)
             {
-                AppEvents.ShowToast("Lỗi xuất hóa đơn XSLT", ex.Message, ToastKind.Error);
+                AppEvents.ShowToast("Lỗi xuất XSLT", ex.Message, ToastKind.Error);
             }
         }
 

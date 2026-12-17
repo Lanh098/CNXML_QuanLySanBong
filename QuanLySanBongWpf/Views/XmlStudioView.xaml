@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <TabControl x:Name="XmlStudioTabs" Style="{StaticResource ModernTabControlStyle}">
         <!-- TAB 0: SQL <-> XML SYNC & FOR XML AUTO -->
-        <TabItem Header="1. Đồng bộ SQL ↔ XML &amp; FOR XML AUTO" Style="{StaticResource ModernTabItemStyle}">
+        <TabItem Header="1. SQL ↔ XML" Style="{StaticResource ModernTabItemStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1.08*"/>
@@ -12,88 +12,107 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Left: 7-Table Live Sync Grid + Operations -->
-                <Grid Grid.Column="0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="12"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="12"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="0,0,6,0" MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" MinHeight="185"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="14">
-                        <DockPanel>
-                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="False">
-                                <StackPanel DockPanel.Dock="Left">
-                                    <TextBlock Text="Trạng thái đồng bộ 7 bảng SQL Server ↔ XML" Style="{StaticResource SectionTitleStyle}"/>
-                                    <TextBlock Text="Chọn một bảng để xem mã XML tô màu cú pháp và thực hiện xuất/nhập" Style="{StaticResource SubtitleTextStyle}"/>
-                                </StackPanel>
-                                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" MinHeight="32" Padding="10,4"
-                                        Content="Kiểm tra lại" Click="BtnRefreshSyncStatus_Click"/>
+                        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="14">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock x:Name="TxtSyncTableHeader" Text="Trạng thái đồng bộ 7 bảng SQL Server ↔ XML" Style="{StaticResource SectionTitleStyle}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="Chọn một bảng để xem mã XML tô màu cú pháp và thực hiện xuất/nhập" Style="{StaticResource SubtitleTextStyle}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" MinHeight="32" Padding="10,4"
+                                            Content="Kiểm tra lại" Click="BtnRefreshSyncStatus_Click" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <DataGrid x:Name="DgSyncStatus" Style="{StaticResource ModernDataGridStyle}"
+                                          AutoGenerateColumns="False" SelectionChanged="DgSyncStatus_SelectionChanged">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Bảng dữ liệu" Binding="{Binding TableName}" Width="1.2*"/>
+                                        <DataGridTextColumn Header="Dòng SQL" Binding="{Binding SqlRowCount}" Width="76"/>
+                                        <DataGridTextColumn Header="Node XML" Binding="{Binding XmlNodeCount}" Width="80"/>
+                                        <DataGridTextColumn Header="Trạng thái XSD &amp; Đồng bộ" Binding="{Binding TrangThaiText}" Width="1.4*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
                             </DockPanel>
+                        </Border>
 
-                            <DataGrid x:Name="DgSyncStatus" Style="{StaticResource ModernDataGridStyle}"
-                                      AutoGenerateColumns="False" SelectionChanged="DgSyncStatus_SelectionChanged">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Bảng dữ liệu" Binding="{Binding TableName}" Width="1.2*"/>
-                                    <DataGridTextColumn Header="Dòng SQL" Binding="{Binding SqlRowCount}" Width="82"/>
-                                    <DataGridTextColumn Header="Node XML" Binding="{Binding XmlNodeCount}" Width="86"/>
-                                    <DataGridTextColumn Header="Trạng thái XSD &amp; Đồng bộ" Binding="{Binding TrangThaiText}" Width="1.4*"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </DockPanel>
-                    </Border>
+                        <!-- SQL -> XML Actions -->
+                        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Xuất SQL → XML (WriteXml &amp; FOR XML AUTO)" Style="{StaticResource SectionTitleStyle}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                    <CheckBox x:Name="ChkWriteSchema" Grid.Column="1" Content="Kèm WriteXmlSchema"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center"/>
+                                </Grid>
+                                <WrapPanel>
+                                    <Button Style="{StaticResource PrimaryButtonStyle}" Content="Xuất bảng đang chọn" Margin="0,0,8,6" Click="BtnExportSelectedTable_Click"/>
+                                    <Button x:Name="BtnExportAllTables" Style="{StaticResource SecondaryButtonStyle}" Content="Xuất tất cả 7 bảng" Margin="0,0,8,6" Click="BtnExportAllTables_Click"/>
+                                    <Button Style="{StaticResource InfoButtonStyle}" Content="Xuất SQL FOR XML AUTO, ELEMENTS" Margin="0,0,0,6" Click="BtnExportForXmlAuto_Click"
+                                            ToolTip="Truy vấn trực tiếp SQL Server với mệnh đề FOR XML AUTO, ELEMENTS, ROOT('QuanLySanBong')"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
 
-                    <!-- SQL -> XML Actions -->
-                    <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="14">
-                        <StackPanel>
-                            <DockPanel Margin="0,0,0,10" LastChildFill="False">
-                                <TextBlock DockPanel.Dock="Left" Text="Xuất SQL → XML (WriteXml &amp; FOR XML AUTO)" Style="{StaticResource SectionTitleStyle}" FontSize="13.5" VerticalAlignment="Center"/>
-                                <CheckBox x:Name="ChkWriteSchema" DockPanel.Dock="Right" Content="Kèm WriteXmlSchema"
-                                          Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center"/>
-                            </DockPanel>
-                            <WrapPanel>
-                                <Button Style="{StaticResource PrimaryButtonStyle}" Content="Xuất bảng đang chọn" Margin="0,0,8,6" Click="BtnExportSelectedTable_Click"/>
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Xuất tất cả 7 bảng" Margin="0,0,8,6" Click="BtnExportAllTables_Click"/>
-                                <Button Style="{StaticResource InfoButtonStyle}" Content="Xuất SQL FOR XML AUTO, ELEMENTS" Margin="0,0,0,6" Click="BtnExportForXmlAuto_Click"
-                                        ToolTip="Truy vấn trực tiếp SQL Server với mệnh đề FOR XML AUTO, ELEMENTS, ROOT('QuanLySanBong') (Bài 4a)"/>
-                            </WrapPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- XML -> SQL Actions -->
-                    <Border Grid.Row="4" Style="{StaticResource CardStyle}" Padding="14">
-                        <StackPanel>
-                            <TextBlock Text="Nhập XML → SQL Server (XSD Gate + SqlTransaction Upsert / Rollback)" Style="{StaticResource SectionTitleStyle}" FontSize="13.5" Margin="0,0,0,10"/>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <ComboBox x:Name="CboImportMode" Grid.Column="0" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,8,0">
-                                    <ComboBoxItem Content="Upsert: Cập nhật nếu trùng khóa chính" IsSelected="True"/>
-                                    <ComboBoxItem Content="An toàn: Bỏ qua nếu đã tồn tại"/>
-                                </ComboBox>
-                                <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}" Content="Nhập bảng chọn" Margin="0,0,8,0" Click="BtnImportSelectedXml_Click"/>
-                                <Button Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" Content="Chọn file XML..." Click="BtnImportBrowseXml_Click"/>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                </Grid>
+                        <!-- XML -> SQL Actions -->
+                        <Border Grid.Row="4" Style="{StaticResource CardStyle}" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="Nhập XML → SQL Server (XSD Gate + SqlTransaction Upsert / Rollback)" Style="{StaticResource SectionTitleStyle}" FontSize="13.5" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <Border x:Name="BannerImportLocked" Visibility="Collapsed" Background="{DynamicResource WarningSoftBrush}"
+                                        BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,0,8">
+                                    <TextBlock Text="Phân quyền Nhân viên: Chỉ Admin hoặc Quản lý mới được phép nhập XML ghi vào SQL Server."
+                                               FontSize="11.5" Foreground="{DynamicResource WarningTextOnSoftBrush}" TextWrapping="Wrap"/>
+                                </Border>
+                                <Grid x:Name="GridImportControls">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="CboImportMode" Grid.Column="0" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,8,0">
+                                        <ComboBoxItem Content="Upsert: Cập nhật nếu trùng khóa chính" IsSelected="True"/>
+                                        <ComboBoxItem Content="An toàn: Bỏ qua nếu đã tồn tại"/>
+                                    </ComboBox>
+                                    <Button x:Name="BtnImportSelectedXml" Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}" Content="Nhập bảng chọn" Margin="0,0,8,0" Click="BtnImportSelectedXml_Click"/>
+                                    <Button x:Name="BtnImportBrowseXml" Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" Content="Chọn file XML..." Click="BtnImportBrowseXml_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
 
                 <!-- Right: Syntax Highlighted XML Preview + Log -->
                 <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14">
                     <DockPanel>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="False">
-                            <StackPanel DockPanel.Dock="Left">
-                                <TextBlock x:Name="TxtSyncPreviewTitle" Text="Xem trước XML (SanBong.xml)" Style="{StaticResource SectionTitleStyle}"/>
-                                <TextBlock x:Name="TxtSyncPreviewMeta" Text="Định dạng UTF-8 • Tô màu cú pháp tự động" Style="{StaticResource SubtitleTextStyle}"/>
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock x:Name="TxtSyncPreviewTitle" Text="Xem trước XML (SanBong.xml)" Style="{StaticResource SectionTitleStyle}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="TxtSyncPreviewMeta" Text="Định dạng UTF-8 • Tô màu cú pháp tự động" Style="{StaticResource SubtitleTextStyle}" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
-                            <Border DockPanel.Dock="Right" Background="{DynamicResource PurpleSoftBrush}" CornerRadius="8" Padding="8,4" VerticalAlignment="Center">
+                            <Border Grid.Column="1" Background="{DynamicResource PurpleSoftBrush}" CornerRadius="8" Padding="8,4" VerticalAlignment="Center">
                                 <TextBlock Text="XML 1.0 • UTF-8" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PurpleTextOnSoftBrush}"/>
                             </Border>
-                        </DockPanel>
+                        </Grid>
 
                         <Border DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="10,8" CornerRadius="8"
                                 Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1">
@@ -109,7 +128,7 @@
         </TabItem>
 
         <!-- TAB 1: DOM TREEVIEW, CRUD & XPATH PLAYGROUND -->
-        <TabItem Header="2. Cây DOM &amp; XPath Playground" Style="{StaticResource ModernTabItemStyle}">
+        <TabItem Header="2. DOM &amp; XPath" Style="{StaticResource ModernTabItemStyle}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -120,15 +139,20 @@
 
                 <!-- Top File Bar -->
                 <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="12,10" Margin="0,0,0,10">
-                    <DockPanel LastChildFill="False">
-                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="Tập tin XML:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <ComboBox x:Name="CboDomFile" Style="{StaticResource ModernComboBoxStyle}" Width="180" MinHeight="34" SelectionChanged="CboDomFile_SelectionChanged"/>
+                            <ComboBox x:Name="CboDomFile" Style="{StaticResource ModernComboBoxStyle}" Width="175" MinHeight="34" SelectionChanged="CboDomFile_SelectionChanged"/>
                             <Button Style="{StaticResource SecondaryButtonStyle}" Content="Tải lại DOM" MinHeight="34" Margin="8,0,0,0" Click="BtnReloadDom_Click"/>
                         </StackPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="Chọn node &lt;SanBong&gt; trên cây DOM để điền vào thanh CRUD bên dưới"
-                                   FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
-                    </DockPanel>
+                        <TextBlock Grid.Column="1" Text="Chọn node &lt;SanBong&gt; trên cây DOM để điền vào thanh CRUD bên dưới"
+                                   FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Margin="12,0,0,0"/>
+                    </Grid>
                 </Border>
 
                 <!-- Middle: DOM TreeView (Left) + Highlighted XML (Right) -->
@@ -155,52 +179,73 @@
                     </Border>
                 </Grid>
 
-                <!-- Compact DOM CRUD Bar for SanBong.xml -->
+                <!-- Compact DOM / LINQ CRUD Bar for SanBong.xml & SanBong_Attr.xml -->
                 <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="12,10" Margin="0,0,0,10">
                     <StackPanel>
-                        <TextBlock Text="Thao tác CRUD trực tiếp trên SanBong.xml bằng XmlDocument (CreateElement / SelectSingleNode / RemoveChild)"
-                                   FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,0,8"/>
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
+                        <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="68"/>
-                                <ColumnDefinition Width="1.1*"/>
-                                <ColumnDefinition Width="118"/>
-                                <ColumnDefinition Width="96"/>
-                                <ColumnDefinition Width="116"/>
-                                <ColumnDefinition Width="1.1*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Mã sân" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,3"/>
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Tên sân" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,3"/>
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="Loại sân" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,3"/>
-                            <TextBlock Grid.Row="0" Grid.Column="3" Text="Đơn giá/giờ" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,3"/>
-                            <TextBlock Grid.Row="0" Grid.Column="4" Text="Trạng thái" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,3"/>
-                            <TextBlock Grid.Row="0" Grid.Column="5" Text="Ghi chú" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,3"/>
-
-                            <TextBox x:Name="TxtDomMa" Grid.Row="1" Grid.Column="0" Style="{StaticResource ModernTextBoxStyle}" MinHeight="34" Margin="0,0,6,0" ToolTip="Mã sân (số nguyên)"/>
-                            <TextBox x:Name="TxtDomTen" Grid.Row="1" Grid.Column="1" Style="{StaticResource ModernTextBoxStyle}" MinHeight="34" Margin="0,0,6,0" ToolTip="Tên sân"/>
-                            <ComboBox x:Name="CboDomLoai" Grid.Row="1" Grid.Column="2" Style="{StaticResource ModernComboBoxStyle}" MinHeight="34" Margin="0,0,6,0">
-                                <ComboBoxItem Content="Sân 5 người" IsSelected="True"/>
-                                <ComboBoxItem Content="Sân 7 người"/>
-                                <ComboBoxItem Content="Sân 11 người"/>
-                            </ComboBox>
-                            <TextBox x:Name="TxtDomGia" Grid.Row="1" Grid.Column="3" Style="{StaticResource ModernTextBoxStyle}" MinHeight="34" Margin="0,0,6,0" ToolTip="Đơn giá/giờ"/>
-                            <ComboBox x:Name="CboDomTrangThai" Grid.Row="1" Grid.Column="4" Style="{StaticResource ModernComboBoxStyle}" MinHeight="34" Margin="0,0,6,0">
-                                <ComboBoxItem Content="Sẵn sàng" IsSelected="True"/>
-                                <ComboBoxItem Content="Đang sử dụng"/>
-                                <ComboBoxItem Content="Bảo trì"/>
-                            </ComboBox>
-                            <TextBox x:Name="TxtDomGhiChu" Grid.Row="1" Grid.Column="5" Style="{StaticResource ModernTextBoxStyle}" MinHeight="34" Margin="0,0,8,0" ToolTip="Ghi chú"/>
-                            <StackPanel Grid.Row="1" Grid.Column="6" Orientation="Horizontal">
-                                <Button Style="{StaticResource PrimaryButtonStyle}" Content="Thêm" MinHeight="34" Padding="11,4" Margin="0,0,5,0" Click="BtnDomAdd_Click"/>
-                                <Button Style="{StaticResource InfoButtonStyle}" Content="Sửa" MinHeight="34" Padding="11,4" Margin="0,0,5,0" Click="BtnDomEdit_Click"/>
-                                <Button Style="{StaticResource DangerButtonStyle}" Content="Xóa" MinHeight="34" Padding="11,4" Click="BtnDomDelete_Click"/>
+                            <TextBlock x:Name="TxtCrudEngineHint" Grid.Column="0" Text="Thao tác CRUD trực tiếp trên tệp XML — chọn động cơ DOM, LINQ to XML hoặc DOM Attribute"
+                                       FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Động cơ:" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ComboBox x:Name="CboCrudEngine" Style="{StaticResource ModernComboBoxStyle}" Width="218" MinHeight="30" Padding="8,4" FontSize="12" SelectionChanged="CboCrudEngine_SelectionChanged">
+                                    <ComboBoxItem Content="DOM (XmlDocument)" IsSelected="True"/>
+                                    <ComboBoxItem Content="LINQ to XML (XDocument)"/>
+                                    <ComboBoxItem Content="DOM Attribute (SetAttribute)"/>
+                                </ComboBox>
                             </StackPanel>
+                            <Border x:Name="BadgeDomReadOnly" Grid.Column="2" Visibility="Collapsed" Background="{DynamicResource WarningSoftBrush}"
+                                    BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="8,0,0,0">
+                                <TextBlock Text="Chỉ xem (Nhân viên)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WarningTextOnSoftBrush}"/>
+                            </Border>
                         </Grid>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <Grid x:Name="GridDomCrud" MinWidth="740">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="62"/>
+                                    <ColumnDefinition Width="1.05*"/>
+                                    <ColumnDefinition Width="114"/>
+                                    <ColumnDefinition Width="90"/>
+                                    <ColumnDefinition Width="112"/>
+                                    <ColumnDefinition Width="1.05*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Mã sân" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,3"/>
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="Tên sân" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,3"/>
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="Loại sân" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,3"/>
+                                <TextBlock Grid.Row="0" Grid.Column="3" Text="Đơn giá/giờ" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,3"/>
+                                <TextBlock Grid.Row="0" Grid.Column="4" Text="Trạng thái" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,3"/>
+                                <TextBlock Grid.Row="0" Grid.Column="5" Text="Ghi chú" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,3"/>
+
+                                <TextBox x:Name="TxtDomMa" Grid.Row="1" Grid.Column="0" Style="{StaticResource ModernTextBoxStyle}" MinHeight="34" Margin="0,0,6,0" ToolTip="Mã sân (số nguyên)"/>
+                                <TextBox x:Name="TxtDomTen" Grid.Row="1" Grid.Column="1" Style="{StaticResource ModernTextBoxStyle}" MinHeight="34" Margin="0,0,6,0" ToolTip="Tên sân"/>
+                                <ComboBox x:Name="CboDomLoai" Grid.Row="1" Grid.Column="2" Style="{StaticResource ModernComboBoxStyle}" MinHeight="34" Margin="0,0,6,0">
+                                    <ComboBoxItem Content="Sân 5 người" IsSelected="True"/>
+                                    <ComboBoxItem Content="Sân 7 người"/>
+                                    <ComboBoxItem Content="Sân 11 người"/>
+                                </ComboBox>
+                                <TextBox x:Name="TxtDomGia" Grid.Row="1" Grid.Column="3" Style="{StaticResource ModernTextBoxStyle}" MinHeight="34" Margin="0,0,6,0" ToolTip="Đơn giá/giờ"/>
+                                <ComboBox x:Name="CboDomTrangThai" Grid.Row="1" Grid.Column="4" Style="{StaticResource ModernComboBoxStyle}" MinHeight="34" Margin="0,0,6,0">
+                                    <ComboBoxItem Content="Sẵn sàng" IsSelected="True"/>
+                                    <ComboBoxItem Content="Đang sử dụng"/>
+                                    <ComboBoxItem Content="Bảo trì"/>
+                                </ComboBox>
+                                <TextBox x:Name="TxtDomGhiChu" Grid.Row="1" Grid.Column="5" Style="{StaticResource ModernTextBoxStyle}" MinHeight="34" Margin="0,0,8,0" ToolTip="Ghi chú"/>
+                                <StackPanel Grid.Row="1" Grid.Column="6" Orientation="Horizontal">
+                                    <Button x:Name="BtnDomAdd" Style="{StaticResource PrimaryButtonStyle}" Content="Thêm" MinHeight="34" Padding="11,4" Margin="0,0,5,0" Click="BtnDomAdd_Click"/>
+                                    <Button x:Name="BtnDomEdit" Style="{StaticResource InfoButtonStyle}" Content="Sửa" MinHeight="34" Padding="11,4" Margin="0,0,5,0" Click="BtnDomEdit_Click"/>
+                                    <Button x:Name="BtnDomDelete" Style="{StaticResource DangerButtonStyle}" Content="Xóa" MinHeight="34" Padding="11,4" Click="BtnDomDelete_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
                     </StackPanel>
                 </Border>
 
@@ -217,8 +262,10 @@
                                 <Button Style="{StaticResource ChipButtonStyle}" Content="Sân 7 người" Margin="0,0,6,4" Tag="//SanBong[LoaiSan='Sân 7 người']" Click="ChipXPath_Click"/>
                                 <Button Style="{StaticResource ChipButtonStyle}" Content="Giá ≥ 400.000đ" Margin="0,0,6,4" Tag="//SanBong[DonGiaTheoGio >= 400000]" Click="ChipXPath_Click"/>
                                 <Button Style="{StaticResource ChipButtonStyle}" Content="Tên sân sẵn sàng" Margin="0,0,6,4" Tag="//SanBong[TrangThai='Sẵn sàng']/TenSan" Click="ChipXPath_Click"/>
-                                <Button Style="{StaticResource ChipButtonStyle}" Content="Đang bảo trì" Margin="0,0,6,4" Tag="//SanBong[TrangThai='Bảo trì']" Click="ChipXPath_Click"/>
                                 <Button Style="{StaticResource ChipButtonStyle}" Content="Đếm số sân (count)" Margin="0,0,6,4" Tag="count(//SanBong)" Click="ChipXPath_Click"/>
+                                <Button Style="{StaticResource ChipButtonStyle}" Content="XPath @loaiSan (Attr)" Margin="0,0,6,4" Click="ChipXPathAttr_Click"/>
+                                <Button Style="{StaticResource ChipButtonStyle}" Content="GetElementsByTagName" Margin="0,0,6,4" Click="ChipDomTagName_Click"/>
+                                <Button Style="{StaticResource ChipButtonStyle}" Content="LINQ Query Syntax" Margin="0,0,0,4" Click="ChipLinqQuery_Click"/>
                             </WrapPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -238,7 +285,7 @@
         </TabItem>
 
         <!-- TAB 2: XSD 7/7 & DTD LIVE SANDBOX -->
-        <TabItem Header="3. Kiểm định XSD &amp; DTD Sandbox" Style="{StaticResource ModernTabItemStyle}">
+        <TabItem Header="3. XSD &amp; DTD" Style="{StaticResource ModernTabItemStyle}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -247,25 +294,35 @@
 
                 <!-- Top Toolbar -->
                 <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="12,10" Margin="0,0,0,12">
-                    <DockPanel LastChildFill="False">
-                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Chế độ:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <ComboBox x:Name="CboValMode" Style="{StaticResource ModernComboBoxStyle}" Width="175" MinHeight="34" SelectionChanged="CboValMode_SelectionChanged">
-                                <ComboBoxItem Content="XSD Schema (Chuẩn)" IsSelected="True"/>
-                                <ComboBoxItem Content="DTD (SanBong.dtd)"/>
-                            </ComboBox>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                            <TextBlock Text="Lược đồ:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="12,0,6,0"/>
-                            <ComboBox x:Name="CboValTable" Style="{StaticResource ModernComboBoxStyle}" Width="140" MinHeight="34" SelectionChanged="CboValTable_SelectionChanged"/>
+                        <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,10,2">
+                                <TextBlock Text="Chế độ:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ComboBox x:Name="CboValMode" Style="{StaticResource ModernComboBoxStyle}" Width="168" MinHeight="34" SelectionChanged="CboValMode_SelectionChanged">
+                                    <ComboBoxItem Content="XSD Schema (Chuẩn)" IsSelected="True"/>
+                                    <ComboBoxItem Content="DTD (SanBong.dtd)"/>
+                                </ComboBox>
+                            </StackPanel>
 
-                            <Button Style="{StaticResource ChipButtonStyle}" Content="Nạp mẫu hợp lệ" Margin="10,0,0,0" Click="BtnLoadValidSample_Click"/>
-                            <Button Style="{StaticResource ChipButtonStyle}" Content="Nạp mẫu lỗi (SanBong_Loi)" Margin="6,0,0,0" Click="BtnLoadInvalidSample_Click"/>
-                            <Button Style="{StaticResource ChipButtonStyle}" Content="Nạp mẫu DTD" Margin="6,0,0,0" Click="BtnLoadDtdSample_Click"/>
-                        </StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,8,2">
+                                <TextBlock Text="Lược đồ:" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ComboBox x:Name="CboValTable" Style="{StaticResource ModernComboBoxStyle}" Width="134" MinHeight="34" SelectionChanged="CboValTable_SelectionChanged"/>
+                            </StackPanel>
 
-                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34"
-                                Content="Kiểm tra tất cả 7 bảng XSD" Click="BtnValidateAll7Xsd_Click"/>
-                    </DockPanel>
+                            <Button Style="{StaticResource ChipButtonStyle}" Content="Nạp mẫu hợp lệ" Margin="0,3,6,3" Click="BtnLoadValidSample_Click"/>
+                            <Button Style="{StaticResource ChipButtonStyle}" Content="Nạp mẫu lỗi (SanBong_Loi)" Margin="0,3,6,3" Click="BtnLoadInvalidSample_Click"/>
+                            <Button Style="{StaticResource ChipButtonStyle}" Content="Nạp mẫu Attribute (xs:attribute)" Margin="0,3,6,3" Click="BtnLoadAttrSample_Click"/>
+                            <Button Style="{StaticResource ChipButtonStyle}" Content="Nạp mẫu DTD + ENTITY + CDATA" Margin="0,3,0,3" Click="BtnLoadDtdSample_Click"/>
+                        </WrapPanel>
+
+                        <Button x:Name="BtnValidateAllXsd" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Margin="10,0,0,0"
+                                Content="Kiểm tra tất cả bảng XSD" Click="BtnValidateAll7Xsd_Click" VerticalAlignment="Center"/>
+                    </Grid>
                 </Border>
 
                 <!-- Main Split: Live XML Editor (Left) + Validation Result & Schema Viewer (Right) -->
@@ -355,93 +412,375 @@
             </Grid>
         </TabItem>
 
-        <!-- TAB 3: XSLT STUDIO & RSS 2.0 -->
-        <TabItem Header="4. XSLT → HTML &amp; RSS 2.0" Style="{StaticResource ModernTabItemStyle}">
+        <!-- TAB 3: FULL-WIDTH XSLT & XML+CSS STUDIO -->
+        <TabItem Header="4. XSLT &amp; CSS" Style="{StaticResource ModernTabItemStyle}">
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.08*"/>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="0.92*"/>
-                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-                <!-- LEFT: XSLT STUDIO -->
-                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14">
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                            <TextBlock Text="XSLT Studio — Chuyển đổi XML → HTML (XslCompiledTransform)" Style="{StaticResource SectionTitleStyle}"/>
-                            <TextBlock Text="Sinh báo cáo HTML chuyên nghiệp bằng 4 mẫu XSLT thực tế và xem trực tiếp mã nguồn" Style="{StaticResource SubtitleTextStyle}" Margin="0,2,0,10"/>
-
-                            <Grid Margin="0,0,0,8">
+                <!-- Top XSLT Toolbar -->
+                <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                            <TextBlock Text="XSLT Studio — Chuyển đổi XML → HTML5 &amp; Định dạng XML trực tiếp bằng CSS" Style="{StaticResource SectionTitleStyle}"/>
+                            <TextBlock Text="Chọn mẫu XSLT 1.0 (dùng variable, apply-templates, call-template, attribute) hoặc chọn mục 5 để xem XML liên kết trực tiếp CSS (xml-stylesheet)." Style="{StaticResource SubtitleTextStyle}" TextWrapping="Wrap" Margin="0,2,0,8"/>
+                            <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="175"/>
                                 </Grid.ColumnDefinitions>
                                 <ComboBox x:Name="CboXsltTemplate" Grid.Column="0" Style="{StaticResource ModernComboBoxStyle}" SelectionChanged="CboXsltTemplate_SelectionChanged">
-                                    <ComboBoxItem Content="1. Danh sách sân bóng (DanhSachSanBong.xslt)" IsSelected="True"/>
+                                    <ComboBoxItem Content="1. Danh sách sân bóng (DanhSachSanBong.xslt — apply-templates / call-template)" IsSelected="True"/>
                                     <ComboBoxItem Content="2. Danh sách phiếu đặt sân (DanhSachPhieuDatSan.xslt)"/>
                                     <ComboBoxItem Content="3. Báo cáo doanh thu (BaoCaoDoanhThu.xslt)"/>
                                     <ComboBoxItem Content="4. Hóa đơn thanh toán (HoaDonThanhToan.xslt)"/>
+                                    <ComboBoxItem Content="5. XML + CSS trực tiếp (SanBong_Css.xml + SanBong.css)"/>
                                 </ComboBox>
                                 <ComboBox x:Name="CboXsltInvoiceId" Grid.Column="2" Style="{StaticResource ModernComboBoxStyle}"
                                           DisplayMemberPath="Display" SelectedValuePath="Value" IsEnabled="False"/>
                             </Grid>
-
-                            <WrapPanel>
-                                <Button Style="{StaticResource PrimaryButtonStyle}" Content="Chuyển đổi XSLT → HTML" Margin="0,0,8,4" Click="BtnRunXslt_Click"/>
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Xuất cả 4 mẫu" Margin="0,0,8,4" Click="BtnRunAllXslt_Click"/>
-                                <Button x:Name="BtnOpenHtmlBrowser" Style="{StaticResource InfoButtonStyle}" Content="Mở trình duyệt" IsEnabled="False" Margin="0,0,0,4" Click="BtnOpenHtmlBrowser_Click"/>
-                            </WrapPanel>
                         </StackPanel>
 
-                        <TabControl Style="{StaticResource ModernTabControlStyle}">
-                            <TabItem Header="Mã nguồn XSLT" Style="{StaticResource ModernTabItemStyle}">
-                                <RichTextBox x:Name="RtbXsltSource" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                                             Background="{DynamicResource CodeBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"/>
-                            </TabItem>
-                            <TabItem Header="HTML sinh ra từ XSLT" Style="{StaticResource ModernTabItemStyle}">
-                                <RichTextBox x:Name="RtbXsltHtmlOutput" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                                             Background="{DynamicResource CodeBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"/>
-                            </TabItem>
-                        </TabControl>
-                    </DockPanel>
+                        <WrapPanel Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                            <Button x:Name="BtnRunXslt" Style="{StaticResource PrimaryButtonStyle}" Content="Chuyển đổi / Nạp" Margin="0,2,8,0" Click="BtnRunXslt_Click"/>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Xuất cả 4 mẫu XSLT" Margin="0,2,8,0" Click="BtnRunAllXslt_Click"/>
+                            <Button x:Name="BtnOpenHtmlBrowser" Style="{StaticResource InfoButtonStyle}" Content="Mở trình duyệt" IsEnabled="False" Margin="0,2,0,0" Click="BtnOpenHtmlBrowser_Click"/>
+                        </WrapPanel>
+                    </Grid>
                 </Border>
 
-                <!-- RIGHT: RSS 2.0 REAL XML READER -->
-                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14">
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                            <DockPanel Margin="0,0,0,6" LastChildFill="False">
-                                <StackPanel DockPanel.Dock="Left">
-                                    <TextBlock Text="RSS 2.0 Tin thể thao (XML trực tuyến)" Style="{StaticResource SectionTitleStyle}"/>
-                                    <TextBlock x:Name="TxtRssChannelMeta" Text="Đọc &amp; phân tích thẻ &lt;rss&gt; / &lt;item&gt; bằng LINQ to XML" Style="{StaticResource SubtitleTextStyle}"/>
-                                </StackPanel>
-                                <CheckBox x:Name="ChkShowRawRss" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitchStyle}"
-                                          Checked="ChkShowRawRss_Changed" Unchecked="ChkShowRawRss_Changed" VerticalAlignment="Center">
-                                    <TextBlock Text="Xem XML gốc" FontSize="11.5"/>
-                                </CheckBox>
-                            </DockPanel>
-                            <Grid>
+                <!-- Side-by-Side Split: XSLT/CSS Source (Left) + Generated HTML5 / XML+CSS (Right) -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBox x:Name="TxtRssUrl" Grid.Column="0" Style="{StaticResource ModernTextBoxStyle}" MinHeight="34" Margin="0,0,8,0"/>
-                                <Button x:Name="BtnLoadRss" Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}" MinHeight="34" Content="Tải RSS" Click="BtnLoadRss_Click"/>
+                                <TextBlock x:Name="TxtXsltSourceHeader" Grid.Column="0" Text="Mã nguồn mẫu XSLT" Style="{StaticResource SectionTitleStyle}" FontSize="13.5" TextTrimming="CharacterEllipsis"/>
+                                <Border Grid.Column="1" Background="{DynamicResource WarningSoftBrush}" CornerRadius="7" Padding="8,3" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtXsltLeftBadge" Text="XSLT 1.0" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WarningTextOnSoftBrush}"/>
+                                </Border>
                             </Grid>
-                        </StackPanel>
-
-                        <!-- Visual News Cards vs Raw RSS XML -->
-                        <Grid>
-                            <ScrollViewer x:Name="RssCardsScroll" VerticalScrollBarVisibility="Auto">
-                                <StackPanel x:Name="RssCardsPanel"/>
-                            </ScrollViewer>
-                            <RichTextBox x:Name="RtbRssRawXml" Visibility="Collapsed" IsReadOnly="True"
-                                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                            <RichTextBox x:Name="RtbXsltSource" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
                                          Background="{DynamicResource CodeBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"/>
-                        </Grid>
-                    </DockPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="TxtXsltHtmlHeader" Grid.Column="0" Text="Kết quả HTML5 sinh ra từ XSLT" Style="{StaticResource SectionTitleStyle}" FontSize="13.5" TextTrimming="CharacterEllipsis"/>
+                                <Border Grid.Column="1" Background="{DynamicResource PrimarySoftBrush}" CornerRadius="7" Padding="8,3" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtXsltRightBadge" Text="HTML5 OUTPUT" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextOnSoftBrush}"/>
+                                </Border>
+                            </Grid>
+                            <RichTextBox x:Name="RtbXsltHtmlOutput" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                         Background="{DynamicResource CodeBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </TabItem>
+
+        <!-- TAB 4: WEB XML (JS DOM & AJAX) & RSS 2.0 READER -->
+        <TabItem Header="5. RSS &amp; JS/AJAX" Style="{StaticResource ModernTabItemStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Top Card: JavaScript XML DOM & AJAX + XML+CSS over Local HTTP -->
+                <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="{DynamicResource InfoSoftBrush}" CornerRadius="6" Padding="7,2" Margin="0,0,8,0" VerticalAlignment="Center">
+                                    <TextBlock Text="WEB XML • AJAX" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource InfoTextOnSoftBrush}"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="JavaScript XML DOM (DOMParser, appendChild, removeChild) &amp; AJAX (XMLHttpRequest)"
+                                           Style="{StaticResource SectionTitleStyle}" FontSize="13.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock x:Name="TxtLocalHttpStatus" Text="Nhấn nút bên phải để khởi chạy máy chủ HTTP cục bộ (127.0.0.1) phục vụ AJAX XMLHttpRequest và xem trực tiếp XML + CSS không bị chặn CORS."
+                                       Style="{StaticResource SubtitleTextStyle}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource PrimaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="0,2,8,2" Content="Mở trình xem JS DOM &amp; AJAX" Click="BtnOpenJsAjaxDemo_Click"/>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="0,2,0,2" Content="Mở XML + CSS" Click="BtnOpenXmlCssDemo_Click"/>
+                        </WrapPanel>
+                    </Grid>
                 </Border>
+
+                <!-- Main Card: RSS 2.0 Reader + Raw XML/CDATA Inspector -->
+                <Grid Grid.Row="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- RSS Toolbar -->
+                    <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="12,10" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="230"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="{DynamicResource WarningSoftBrush}" CornerRadius="6" Padding="7,3" Margin="0,0,8,0" VerticalAlignment="Center">
+                                    <TextBlock Text="TIN TỨC • RSS 2.0" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource WarningTextOnSoftBrush}"/>
+                                </Border>
+                                <ComboBox x:Name="CboRssPreset" Grid.Column="1" Style="{StaticResource ModernComboBoxStyle}" MinHeight="34" SelectionChanged="CboRssPreset_SelectionChanged">
+                                    <ComboBoxItem Content="Thanh Niên — Thể thao" Tag="https://thanhnien.vn/rss/the-thao.rss" IsSelected="True"/>
+                                    <ComboBoxItem Content="VnExpress — Thể thao" Tag="https://vnexpress.net/rss/the-thao.rss"/>
+                                    <ComboBoxItem Content="Nguồn tin cục bộ (Offline + CDATA)" Tag="OFFLINE_SAMPLE"/>
+                                </ComboBox>
+                                <TextBox x:Name="TxtRssUrl" Grid.Column="3" Style="{StaticResource ModernTextBoxStyle}" MinHeight="34"
+                                         FontFamily="Cascadia Code, Consolas" FontSize="12" Text="https://thanhnien.vn/rss/the-thao.rss"/>
+                                <Button x:Name="BtnLoadRss" Grid.Column="5" Style="{StaticResource PrimaryButtonStyle}" MinHeight="34" Content="Tải nguồn RSS 2.0" Click="BtnLoadRss_Click"/>
+                            </Grid>
+                            <TextBlock x:Name="TxtRssStatus" Grid.Row="1" Text="Chọn kênh RSS 2.0 (Thanh Niên / VnExpress / Mẫu cục bộ) rồi bấm 'Tải nguồn RSS 2.0' để phân tích &lt;rss&gt;/&lt;channel&gt;/&lt;item&gt; và &lt;![CDATA[...]]&gt;."
+                                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Split: Parsed RSS Items (Left) + Raw RSS XML with CDATA (Right) -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="0.54*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="0.46*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="12">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="TxtRssChannelHeader" Grid.Column="0" Text="Danh sách tin trích xuất từ &lt;channel&gt;/&lt;item&gt;" Style="{StaticResource SectionTitleStyle}" FontSize="13.5" TextTrimming="CharacterEllipsis"/>
+                                    <Button x:Name="BtnOpenRssArticle" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" MinHeight="28" Padding="10,3" FontSize="11.5"
+                                            Content="Mở bài viết chọn" IsEnabled="False" Click="BtnOpenRssArticle_Click"/>
+                                </Grid>
+
+                                <ListBox x:Name="LstRssItems" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"
+                                         Background="{DynamicResource SurfaceSubtleBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         SelectionChanged="LstRssItems_SelectionChanged">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Padding" Value="0"/>
+                                            <Setter Property="Margin" Value="4,4"/>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1" CornerRadius="8" Padding="10,8">
+                                                <StackPanel>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                                        <Border Grid.Column="1" Background="{DynamicResource PurpleSoftBrush}" CornerRadius="5" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Top">
+                                                            <TextBlock Text="{Binding CDataBadge}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource PurpleTextOnSoftBrush}"/>
+                                                        </Border>
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                                    <TextBlock Text="{Binding PubDate}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,4,0,0"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="12">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Mã XML gốc RSS 2.0 (&lt;rss&gt;, &lt;channel&gt;, &lt;![CDATA[...]]&gt;)" Style="{StaticResource SectionTitleStyle}" FontSize="13.5" TextTrimming="CharacterEllipsis"/>
+                                    <Border Grid.Column="1" Background="{DynamicResource PrimarySoftBrush}" CornerRadius="6" Padding="7,2" VerticalAlignment="Center">
+                                        <TextBlock Text="RSS 2.0 XML" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextOnSoftBrush}"/>
+                                    </Border>
+                                </Grid>
+                                <RichTextBox x:Name="RtbRssRawXml" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                             Background="{DynamicResource CodeBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"/>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </TabItem>
+
+        <!-- TAB 5: 3-TIER RBAC MATRIX & XML RESOURCES DIRECTORY -->
+        <TabItem Header="6. Phân quyền" Style="{StaticResource ModernTabItemStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Top Role Scope & Folder Shortcuts Banner -->
+                <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="{DynamicResource PurpleSoftBrush}" CornerRadius="6" Padding="7,2" Margin="0,0,8,0" VerticalAlignment="Center">
+                                    <TextBlock Text="PHÂN QUYỀN &amp; TÀI NGUYÊN XML" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource PurpleTextOnSoftBrush}"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="Phạm vi quyền hạn 3 cấp &amp; Thư mục tập tin XML / XSD / XSLT" Style="{StaticResource SectionTitleStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock x:Name="TxtDemoRoleBanner" Text="Phạm vi tài khoản đang đăng nhập"
+                                       Style="{StaticResource SubtitleTextStyle}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="11,5" Margin="0,2,6,2" Content="Mở thư mục XML" Click="BtnOpenXmlDir_Click"/>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="11,5" Margin="0,2,6,2" Content="Mở thư mục XSD" Click="BtnOpenXsdDir_Click"/>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="11,5" Margin="0,2,6,2" Content="Mở thư mục XSLT" Click="BtnOpenXsltDir_Click"/>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="11,5" Margin="0,2,0,2" Content="Mở thư mục HTML" Click="BtnOpenHtmlDir_Click"/>
+                        </WrapPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Main Split: Left 3-Tier RBAC Matrix | Right XML Architecture Overview -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="0.8*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: 3-Tier RBAC Permission Matrix -->
+                    <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <TextBlock Text="Ma trận Phân quyền 3 cấp (Admin / Quản lý / Nhân viên)" Style="{StaticResource SectionTitleStyle}" FontSize="14.5"/>
+                                <TextBlock Text="Khớp đồng bộ với ràng buộc SQL (CK_TaiKhoan_VaiTro), lược đồ TaiKhoan.xsd và tầng nghiệp vụ"
+                                           Style="{StaticResource SubtitleTextStyle}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            </StackPanel>
+
+                            <DataGrid x:Name="DgRoleMatrix" Style="{StaticResource ModernDataGridStyle}" AutoGenerateColumns="False"
+                                      RowHeight="NaN" MinRowHeight="34">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Chức năng / Tài nguyên" Binding="{Binding ChucNang}" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextWrapping" Value="Wrap"/>
+                                                <Setter Property="Padding" Value="0,3"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Admin" Binding="{Binding Admin}" Width="56"/>
+                                    <DataGridTextColumn Header="QL" Binding="{Binding QuanLy}" Width="44"/>
+                                    <DataGridTextColumn Header="NV" Binding="{Binding NhanVien}" Width="50"/>
+                                    <DataGridTextColumn Header="Hiện tại" Binding="{Binding HienTai}" Width="92"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Right: XML Technical Summary for Manual Inspection -->
+                    <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,4,0">
+                                <TextBlock Text="Bản đồ kỹ thuật Công nghệ XML trong hệ thống" Style="{StaticResource SectionTitleStyle}" FontSize="14" Margin="0,0,0,4"/>
+                                <TextBlock Text="Tra cứu nhanh vị trí từng công nghệ XML để thao tác trình bày trực tiếp."
+                                           Style="{StaticResource SubtitleTextStyle}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                                <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1" CornerRadius="9" Padding="11,9" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="Tab 1 — SQL Server ↔ XML &amp; FOR XML AUTO" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}"/>
+                                        <TextBlock Text="Xuất bảng qua ADO.NET DataSet.WriteXml / WriteXmlSchema, truy vấn trực tiếp FOR XML AUTO, ELEMENTS và nhập XML → SQL có XSD Gate + SqlTransaction Upsert / Rollback." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1" CornerRadius="9" Padding="11,9" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="Tab 2 — DOM, Attribute, LINQ CRUD &amp; XPath 1.0" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource InfoBrush}"/>
+                                        <TextBlock Text="Cây DOM TreeView, chuyển đổi động cơ CRUD giữa XmlDocument, XDocument (LINQ to XML) và GetElementsByTagName/SetAttribute, kèm XPath 1.0 &amp; LINQ Query Syntax." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1" CornerRadius="9" Padding="11,9" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="Tab 3 — Kiểm định XSD 7/7, Attribute XSD, DTD/ENTITY/CDATA &amp; XXE" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}"/>
+                                        <TextBlock Text="Xác thực bằng XmlSchemaSet (SanBong_Loi.xml, SanBong_Attr.xsd), kiểm định SanBong.dtd (&lt;!ATTLIST&gt;, &lt;!ENTITY&gt;, CDATA) kèm RestrictedLocalDtdResolver chống XXE." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1" CornerRadius="9" Padding="11,9" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="Tab 4 — XSLT → HTML5 &amp; XML + CSS trực tiếp" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}"/>
+                                        <TextBlock Text="4 mẫu XSLT 1.0 (dùng variable, apply-templates, call-template, with-param, attribute) và trình bày trực tiếp SanBong_Css.xml bằng SanBong.css." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1" CornerRadius="9" Padding="11,9" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="Tab 5 — Tin tức RSS 2.0 (CDATA) &amp; Web XML (JS DOM / AJAX)" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}"/>
+                                        <TextBlock Text="Đọc nguồn RSS 2.0 trực tuyến (Thanh Niên / VnExpress) hoặc nguồn cục bộ phân tích CDATA, và mở trình xem JavaScript XML DOM + XMLHttpRequest qua HTTP cục bộ." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1" CornerRadius="9" Padding="11,9">
+                                    <StackPanel>
+                                        <TextBlock Text="Màn hình Thống kê — LINQ to XML (XDocument)" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource PurpleBrush}"/>
+                                        <TextBlock Text="Thống kê doanh thu, top sân, top dịch vụ bằng LINQ to XML (XDocument) và đối chiếu trực tiếp 100% với Stored Procedure SQL Server (Admin / Quản lý)." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
             </Grid>
         </TabItem>
     </TabControl>

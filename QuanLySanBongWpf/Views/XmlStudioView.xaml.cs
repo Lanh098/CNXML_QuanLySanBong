@@ -22,10 +22,12 @@ namespace QuanLySanBongWpf.Views
     {
         private readonly XmlSyncService _syncService = new XmlSyncService();
         private readonly XmlDomService _domService = new XmlDomService();
+        private readonly LinqToXmlService _linqService = new LinqToXmlService();
         private readonly XsdValidationService _xsdService = new XsdValidationService();
         private readonly XsltTransformService _xsltService = new XsltTransformService();
         private readonly RssFootballService _rssService = new RssFootballService();
         private readonly HoaDonDal _hoaDonDal = new HoaDonDal();
+        private readonly object _initialAction;
 
         private string _lastSyncXmlContent = "";
         private string _lastDomXmlContent = "";
@@ -33,15 +35,14 @@ namespace QuanLySanBongWpf.Views
         private string _lastXsltSource = "";
         private string _lastXsltHtml = "";
         private string _lastGeneratedHtmlPath = "";
-        private string _lastRssRawXml = "";
+        private bool _isCssPreviewMode;
         private bool _isLoaded;
 
-        public XmlStudioView()
+        public XmlStudioView(object initialAction = null)
         {
             InitializeComponent();
+            _initialAction = initialAction;
             Loaded += XmlStudioView_Loaded;
-            ThemeManager.ThemeChanged += OnThemeChanged;
-            Unloaded += (s, e) => ThemeManager.ThemeChanged -= OnThemeChanged;
         }
 
         public void SelectTab(int index)
@@ -52,20 +53,9 @@ namespace QuanLySanBongWpf.Views
             }
         }
 
-        private void OnThemeChanged(bool isDark)
-        {
-            if (!_isLoaded) return;
-            RenderHighlighted(RtbSyncPreview, _lastSyncXmlContent);
-            RenderHighlighted(RtbDomXml, _lastDomXmlContent);
-            RenderHighlighted(RtbSchemaPreview, _lastSchemaContent);
-            RenderHighlighted(RtbXsltSource, _lastXsltSource);
-            RenderHighlighted(RtbXsltHtmlOutput, _lastXsltHtml);
-            RenderHighlighted(RtbRssRawXml, _lastRssRawXml);
-        }
-
         private void XmlStudioView_Loaded(object sender, RoutedEventArgs e)
         {
-            // Populate table selectors (ẩn TaiKhoan đối với vai trò Nhân viên)
+            // Populate table selectors (ẩn TaiKhoan đối với vai trò không phải Admin)
             CboDomFile.Items.Clear();
             CboValTable.Items.Clear();
             foreach (string t in XmlSyncService.DanhSachBang)
@@ -74,6 +64,11 @@ namespace QuanLySanBongWpf.Views
                 CboDomFile.Items.Add(t + ".xml");
                 CboValTable.Items.Add(t);
             }
+            // Bổ sung các mẫu chuẩn giáo trình (Attribute XML + CSS XML)
+            CboDomFile.Items.Add("SanBong_Attr.xml");
+            CboDomFile.Items.Add("SanBong_Css.xml");
+            CboValTable.Items.Add("SanBong_Attr");
+
             CboDomFile.SelectedItem = "SanBong.xml";
             CboValTable.SelectedItem = "SanBong";
 
@@ -90,8 +85,8 @@ namespace QuanLySanBongWpf.Views
             }
             catch { }
 
-            TxtRssUrl.Text = _rssService.DefaultFeedUrl;
-            ShowRssEmptyPrompt();
+            ApplyXmlRolePermissions();
+            PopulateRoleMatrix();
             _isLoaded = true;
 
             RefreshSyncGrid();
@@ -99,11 +94,67 @@ namespace QuanLySanBongWpf.Views
             LoadValidationSample("SanBong", false);
             LoadSelectedXsltSource();
             RunSelectedXslt(false);
+            LoadOfflineRssInitial();
+            ApplyInitialAction();
+        }
+
+        private void ApplyXmlRolePermissions()
+        {
+            // Tab 0: Nhập XML -> SQL chỉ Admin / Quản lý
+            bool canImport = SessionContext.CanImportXmlToSql;
+            BannerImportLocked.Visibility = canImport ? Visibility.Collapsed : Visibility.Visible;
+            GridImportControls.IsEnabled = canImport;
+            GridImportControls.Opacity = canImport ? 1.0 : 0.55;
+
+            // Tab 1: DOM CRUD chỉ Admin / Quản lý (Nhân viên chỉ xem cây DOM & chạy XPath)
+            bool canEditDom = SessionContext.CanEditXmlDom;
+            BadgeDomReadOnly.Visibility = canEditDom ? Visibility.Collapsed : Visibility.Visible;
+            BtnDomAdd.IsEnabled = canEditDom;
+            BtnDomEdit.IsEnabled = canEditDom;
+            BtnDomDelete.IsEnabled = canEditDom;
+            TxtDomMa.IsReadOnly = !canEditDom;
+            TxtDomTen.IsReadOnly = !canEditDom;
+            TxtDomGia.IsReadOnly = !canEditDom;
+            TxtDomGhiChu.IsReadOnly = !canEditDom;
+            CboDomLoai.IsEnabled = canEditDom;
+            CboDomTrangThai.IsEnabled = canEditDom;
+
+            // Tab 0 & Tab 2: Số lượng bảng theo quyền truy cập (Admin: 7, Quản lý/Nhân viên: 6)
+            int allowedCount = XmlSyncService.DanhSachBang.Count(XmlSyncService.CanAccessTable);
+            TxtSyncTableHeader.Text = $"Trạng thái đồng bộ {allowedCount} bảng SQL Server ↔ XML";
+            BtnExportAllTables.Content = $"Xuất tất cả {allowedCount} bảng";
+            BtnValidateAllXsd.Content = $"Kiểm tra tất cả {allowedCount} bảng XSD";
+
+            // Tab 4: Demo banner
+            string user = SessionContext.CurrentUser != null
+                ? $"{SessionContext.CurrentUser.HoTen} ({SessionContext.CurrentUser.TenDangNhap})"
+                : "Chưa đăng nhập";
+            TxtDemoRoleBanner.Text = $"Đang đăng nhập: {user} — {SessionContext.RoleScopeDescription}";
+        }
+
+        private void ApplyInitialAction()
+        {
+            if (_initialAction is int tabIdx)
+            {
+                SelectTab(tabIdx);
+                return;
+            }
+            string action = _initialAction as string;
+            if (string.IsNullOrWhiteSpace(action)) return;
+            switch (action)
+            {
+                case "Tab0": SelectTab(0); break;
+                case "Tab1": SelectTab(1); break;
+                case "Tab2": SelectTab(2); break;
+                case "Tab3": SelectTab(3); break;
+                case "Tab4": SelectTab(4); break;
+                case "Tab5": SelectTab(5); break;
+            }
         }
 
         private static void RenderHighlighted(RichTextBox rtb, string content)
         {
-            rtb.Document = XmlSyntaxHighlighter.BuildHighlightedDocument(content ?? "", ThemeManager.IsDark);
+            rtb.Document = XmlSyntaxHighlighter.BuildHighlightedDocument(content ?? "", false);
         }
 
         // ============================================================
@@ -142,9 +193,9 @@ namespace QuanLySanBongWpf.Views
             string tableName = Path.GetFileNameWithoutExtension(filePath ?? "");
             if (!XmlSyncService.CanAccessTable(tableName))
             {
-                TxtSyncPreviewTitle.Text = "Truy cập bị giới hạn (Chỉ Quản lý)";
-                _lastSyncXmlContent = "<!-- Chỉ tài khoản Quản lý mới được xem nội dung TaiKhoan.xml -->";
-                TxtSyncPreviewMeta.Text = "Đã khóa theo phân quyền";
+                TxtSyncPreviewTitle.Text = "Truy cập bị giới hạn (Chỉ Admin)";
+                _lastSyncXmlContent = "<!-- Chỉ tài khoản vai trò Admin mới được xem nội dung TaiKhoan.xml -->";
+                TxtSyncPreviewMeta.Text = "Đã khóa theo phân quyền 3 cấp";
                 RenderHighlighted(RtbSyncPreview, _lastSyncXmlContent);
                 return;
             }
@@ -255,6 +306,11 @@ namespace QuanLySanBongWpf.Views
 
         private void RunImportXml(string tbl, string xmlPath)
         {
+            if (!SessionContext.CanImportXmlToSql)
+            {
+                AppEvents.ShowToast("Hạn chế phân quyền", "Chỉ tài khoản Admin hoặc Quản lý mới được nhập XML vào SQL Server.", ToastKind.Warning);
+                return;
+            }
             try
             {
                 bool updateOnExists = CboImportMode.SelectedIndex == 0;
@@ -282,7 +338,7 @@ namespace QuanLySanBongWpf.Views
             string tbl = Path.GetFileNameWithoutExtension(fileName ?? "");
             if (!XmlSyncService.CanAccessTable(tbl))
             {
-                AppEvents.ShowToast("Không có quyền truy cập", "Chỉ tài khoản Quản lý mới được xem TaiKhoan.xml.", ToastKind.Warning);
+                AppEvents.ShowToast("Không có quyền truy cập", "Chỉ tài khoản Admin mới được xem TaiKhoan.xml.", ToastKind.Warning);
                 return;
             }
             string path = AppPaths.GetXmlPath(fileName);
@@ -309,8 +365,15 @@ namespace QuanLySanBongWpf.Views
                 }
 
                 // Auto run current XPath on active file if valid
-                if (string.Equals(Path.GetFileName(path), "SanBong.xml", StringComparison.OrdinalIgnoreCase))
+                string fileOnly = Path.GetFileName(path);
+                if (string.Equals(fileOnly, "SanBong.xml", StringComparison.OrdinalIgnoreCase))
                 {
+                    ExecuteXPath(TxtXPathQuery.Text);
+                }
+                else if (string.Equals(fileOnly, "SanBong_Attr.xml", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(fileOnly, "SanBong_Css.xml", StringComparison.OrdinalIgnoreCase))
+                {
+                    TxtXPathQuery.Text = "/QuanLySanBong/SanBong";
                     ExecuteXPath(TxtXPathQuery.Text);
                 }
                 else
@@ -328,20 +391,36 @@ namespace QuanLySanBongWpf.Views
 
         private TreeViewItem BuildTreeItem(XmlNode node, int depth)
         {
+            string attrSummary = "";
+            if (node.Attributes != null && node.Attributes.Count > 0)
+            {
+                var pairs = node.Attributes.Cast<XmlAttribute>()
+                    .Where(a => !a.Name.StartsWith("xmlns") && !a.Name.StartsWith("xsi:"))
+                    .Select(a => $"{a.Name}=\"{a.Value}\"")
+                    .ToList();
+                if (pairs.Count > 0) attrSummary = " " + string.Join(" ", pairs);
+            }
+
             string header;
-            bool isLeafElement = node.ChildNodes.Count == 1 && node.FirstChild.NodeType == XmlNodeType.Text;
+            bool isLeafElement = node.ChildNodes.Count == 1 &&
+                (node.FirstChild.NodeType == XmlNodeType.Text || node.FirstChild.NodeType == XmlNodeType.CDATA);
             if (isLeafElement)
             {
-                header = $"<{node.Name}> {node.InnerText}";
+                string cdataTag = node.FirstChild.NodeType == XmlNodeType.CDATA ? " [CDATA]" : "";
+                header = $"<{node.Name}{attrSummary}>{cdataTag} {node.InnerText}";
             }
             else if (node.Name == "SanBong" && node["MaSan"] != null && node["TenSan"] != null)
             {
-                header = $"<SanBong> #{node["MaSan"].InnerText} — {node["TenSan"].InnerText} ({node["TrangThai"]?.InnerText})";
+                header = $"<SanBong{attrSummary}> #{node["MaSan"].InnerText} — {node["TenSan"].InnerText} ({node["TrangThai"]?.InnerText})";
+            }
+            else if (node.Name == "SanBong" && node.Attributes?["maSan"] != null)
+            {
+                header = $"<SanBong{attrSummary}> — {node["TenSan"]?.InnerText}";
             }
             else
             {
                 int childElements = node.ChildNodes.Cast<XmlNode>().Count(n => n.NodeType == XmlNodeType.Element);
-                header = childElements > 0 ? $"<{node.Name}> ({childElements} phần tử)" : $"<{node.Name}/>";
+                header = childElements > 0 ? $"<{node.Name}{attrSummary}> ({childElements} phần tử)" : $"<{node.Name}{attrSummary}/>";
             }
 
             var item = new TreeViewItem
@@ -372,12 +451,24 @@ namespace QuanLySanBongWpf.Views
                 XmlNode sanNode = node.Name == "SanBong" ? node : (node.ParentNode != null && node.ParentNode.Name == "SanBong" ? node.ParentNode : null);
                 if (sanNode != null)
                 {
-                    TxtDomMa.Text = sanNode["MaSan"]?.InnerText ?? "";
-                    TxtDomTen.Text = sanNode["TenSan"]?.InnerText ?? "";
-                    SelectCombo(CboDomLoai, sanNode["LoaiSan"]?.InnerText ?? "Sân 5 người");
-                    TxtDomGia.Text = sanNode["DonGiaTheoGio"]?.InnerText ?? "";
-                    SelectCombo(CboDomTrangThai, sanNode["TrangThai"]?.InnerText ?? "Sẵn sàng");
-                    TxtDomGhiChu.Text = sanNode["GhiChu"]?.InnerText ?? "";
+                    if (sanNode.Attributes?["maSan"] != null)
+                    {
+                        TxtDomMa.Text = sanNode.Attributes["maSan"]?.Value ?? "";
+                        TxtDomTen.Text = sanNode["TenSan"]?.InnerText ?? "";
+                        SelectCombo(CboDomLoai, sanNode.Attributes["loaiSan"]?.Value ?? "Sân 5 người");
+                        TxtDomGia.Text = sanNode["DonGia"]?.InnerText ?? "";
+                        SelectCombo(CboDomTrangThai, sanNode.Attributes["trangThai"]?.Value ?? "Sẵn sàng");
+                        TxtDomGhiChu.Text = sanNode["GhiChu"]?.InnerText ?? "";
+                    }
+                    else
+                    {
+                        TxtDomMa.Text = sanNode["MaSan"]?.InnerText ?? "";
+                        TxtDomTen.Text = sanNode["TenSan"]?.InnerText ?? "";
+                        SelectCombo(CboDomLoai, sanNode["LoaiSan"]?.InnerText ?? "Sân 5 người");
+                        TxtDomGia.Text = sanNode["DonGiaTheoGio"]?.InnerText ?? "";
+                        SelectCombo(CboDomTrangThai, sanNode["TrangThai"]?.InnerText ?? "Sẵn sàng");
+                        TxtDomGhiChu.Text = sanNode["GhiChu"]?.InnerText ?? "";
+                    }
                 }
             }
         }
@@ -395,52 +486,143 @@ namespace QuanLySanBongWpf.Views
             if (CboDomFile.SelectedItem != null) LoadDomView(CboDomFile.SelectedItem.ToString());
         }
 
+        private int SelectedCrudEngine => CboCrudEngine?.SelectedIndex ?? 0;
+
+        private void CboCrudEngine_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_isLoaded) return;
+            bool canEdit = SessionContext.CanEditXmlDom;
+            int engine = SelectedCrudEngine;
+            if (engine == 0)
+            {
+                TxtCrudEngineHint.Text = "Động cơ DOM (XmlDocument): CreateElement / SelectSingleNode / RemoveChild trên SanBong.xml";
+                BtnDomAdd.IsEnabled = canEdit;
+                BtnDomEdit.IsEnabled = canEdit;
+                BtnDomDelete.IsEnabled = canEdit;
+                if (CboDomFile.SelectedItem?.ToString() != "SanBong.xml") CboDomFile.SelectedItem = "SanBong.xml";
+            }
+            else if (engine == 1)
+            {
+                TxtCrudEngineHint.Text = "Động cơ LINQ to XML (XDocument): Add / SetElementValue / Remove + Query Syntax trên SanBong.xml";
+                BtnDomAdd.IsEnabled = canEdit;
+                BtnDomEdit.IsEnabled = canEdit;
+                BtnDomDelete.IsEnabled = canEdit;
+                if (CboDomFile.SelectedItem?.ToString() != "SanBong.xml") CboDomFile.SelectedItem = "SanBong.xml";
+            }
+            else
+            {
+                TxtCrudEngineHint.Text = "Động cơ DOM Attribute: GetElementsByTagName + GetAttribute + SetAttribute (@loaiSan, @trangThai) trên SanBong_Attr.xml";
+                BtnDomAdd.IsEnabled = false;
+                BtnDomEdit.IsEnabled = canEdit;
+                BtnDomDelete.IsEnabled = false;
+                CboDomFile.SelectedItem = "SanBong_Attr.xml";
+            }
+        }
+
         private void BtnDomAdd_Click(object sender, RoutedEventArgs e)
         {
+            if (!SessionContext.CanEditXmlDom) { AppEvents.ShowToast("Hạn chế phân quyền", "Chỉ Admin hoặc Quản lý mới được thêm node XML.", ToastKind.Warning); return; }
             if (!TryReadDomSan(out SanBong san)) return;
             try
             {
-                _domService.ThemSanBongXml(san);
-                CboDomFile.SelectedItem = "SanBong.xml";
-                LoadDomView("SanBong.xml");
-                RefreshSyncGrid();
-                AppEvents.RaiseXmlStateChanged();
-                AppEvents.ShowToast("DOM CreateElement thành công", $"Đã thêm node <SanBong> #{san.MaSan} vào SanBong.xml.");
+                if (SelectedCrudEngine == 1)
+                {
+                    _linqService.ThemSanBongLinq(san);
+                    CboDomFile.SelectedItem = "SanBong.xml";
+                    LoadDomView("SanBong.xml");
+                    RefreshSyncGrid();
+                    AppEvents.RaiseXmlStateChanged();
+                    AppEvents.ShowToast("LINQ to XML Add() thành công", $"Đã thêm XElement <SanBong> #{san.MaSan} vào SanBong.xml bằng XDocument.");
+                }
+                else
+                {
+                    _domService.ThemSanBongXml(san);
+                    CboDomFile.SelectedItem = "SanBong.xml";
+                    LoadDomView("SanBong.xml");
+                    RefreshSyncGrid();
+                    AppEvents.RaiseXmlStateChanged();
+                    AppEvents.ShowToast("DOM CreateElement thành công", $"Đã thêm node <SanBong> #{san.MaSan} vào SanBong.xml.");
+                }
             }
-            catch (Exception ex) { AppEvents.ShowToast("Lỗi DOM Thêm", ex.Message, ToastKind.Error); }
+            catch (Exception ex) { AppEvents.ShowToast("Lỗi thêm XML", ex.Message, ToastKind.Error); }
         }
 
         private void BtnDomEdit_Click(object sender, RoutedEventArgs e)
         {
-            if (!TryReadDomSan(out SanBong san)) return;
+            if (!SessionContext.CanEditXmlDom) { AppEvents.ShowToast("Hạn chế phân quyền", "Chỉ Admin hoặc Quản lý mới được sửa node XML.", ToastKind.Warning); return; }
             try
             {
-                _domService.SuaSanBongXml(san);
-                CboDomFile.SelectedItem = "SanBong.xml";
-                LoadDomView("SanBong.xml");
-                RefreshSyncGrid();
-                AppEvents.RaiseXmlStateChanged();
-                AppEvents.ShowToast("DOM Cập nhật thành công", $"Đã sửa node <SanBong> #{san.MaSan} trong SanBong.xml.");
+                if (SelectedCrudEngine == 2)
+                {
+                    string ma = TxtDomMa.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(ma))
+                    {
+                        AppEvents.ShowToast("Nhập mã sân", "Chọn một node <SanBong> của SanBong_Attr.xml hoặc nhập maSan cần sửa thuộc tính.", ToastKind.Warning);
+                        return;
+                    }
+                    string loai = (CboDomLoai.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Sân 5 người";
+                    string tt = (CboDomTrangThai.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Sẵn sàng";
+                    _domService.CapNhatThuocTinhSanBong(ma, loai, tt);
+                    CboDomFile.SelectedItem = "SanBong_Attr.xml";
+                    LoadDomView("SanBong_Attr.xml");
+                    AppEvents.ShowToast("DOM SetAttribute thành công", $"Đã cập nhật @loaiSan='{loai}', @trangThai='{tt}' cho maSan=\"{ma}\" bằng GetElementsByTagName + SetAttribute.");
+                    return;
+                }
+
+                if (!TryReadDomSan(out SanBong san)) return;
+                if (SelectedCrudEngine == 1)
+                {
+                    _linqService.SuaSanBongLinq(san);
+                    CboDomFile.SelectedItem = "SanBong.xml";
+                    LoadDomView("SanBong.xml");
+                    RefreshSyncGrid();
+                    AppEvents.RaiseXmlStateChanged();
+                    AppEvents.ShowToast("LINQ SetElementValue thành công", $"Đã cập nhật <SanBong> #{san.MaSan} trong SanBong.xml bằng XDocument.");
+                }
+                else
+                {
+                    _domService.SuaSanBongXml(san);
+                    CboDomFile.SelectedItem = "SanBong.xml";
+                    LoadDomView("SanBong.xml");
+                    RefreshSyncGrid();
+                    AppEvents.RaiseXmlStateChanged();
+                    AppEvents.ShowToast("DOM Cập nhật thành công", $"Đã sửa node <SanBong> #{san.MaSan} trong SanBong.xml.");
+                }
             }
-            catch (Exception ex) { AppEvents.ShowToast("Lỗi DOM Sửa", ex.Message, ToastKind.Error); }
+            catch (Exception ex) { AppEvents.ShowToast("Lỗi sửa XML", ex.Message, ToastKind.Error); }
         }
 
         private void BtnDomDelete_Click(object sender, RoutedEventArgs e)
         {
+            if (!SessionContext.CanEditXmlDom) { AppEvents.ShowToast("Hạn chế phân quyền", "Chỉ Admin hoặc Quản lý mới được xóa node XML.", ToastKind.Warning); return; }
             if (!int.TryParse(TxtDomMa.Text.Trim(), out int ma))
             { AppEvents.ShowToast("Nhập mã sân", "Vui lòng chọn hoặc nhập Mã sân cần xóa khỏi SanBong.xml.", ToastKind.Warning); return; }
-            if (MessageBox.Show($"Bạn có chắc muốn xóa phần tử <SanBong> có MaSan={ma} khỏi SanBong.xml?",
-                "Xác nhận xóa node XML", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            bool useLinq = SelectedCrudEngine == 1;
+            if (!ConfirmDialog.ShowConfirm(
+                this,
+                "Xác nhận xóa node XML",
+                $"Bạn có chắc chắn muốn xóa phần tử <SanBong> có MaSan={ma} khỏi tệp SanBong.xml?",
+                confirmText: "Xóa node XML",
+                cancelText: "Hủy bỏ",
+                kind: ConfirmDialogKind.Danger,
+                detailNote: useLinq
+                    ? "Thao tác này dùng LINQ to XML (XElement.Remove()), không xóa dữ liệu trong SQL Server."
+                    : "Thao tác này dùng DOM (XmlNode.RemoveChild()), không xóa dữ liệu trong SQL Server.")) return;
             try
             {
-                _domService.XoaSanBongXml(ma);
+                if (useLinq) _linqService.XoaSanBongLinq(ma);
+                else _domService.XoaSanBongXml(ma);
+
                 CboDomFile.SelectedItem = "SanBong.xml";
                 LoadDomView("SanBong.xml");
                 RefreshSyncGrid();
                 AppEvents.RaiseXmlStateChanged();
-                AppEvents.ShowToast("DOM RemoveChild thành công", $"Đã xóa node <SanBong> #{ma} khỏi SanBong.xml.", ToastKind.Info);
+                AppEvents.ShowToast(
+                    useLinq ? "LINQ Remove() thành công" : "DOM RemoveChild thành công",
+                    $"Đã xóa node <SanBong> #{ma} khỏi SanBong.xml.",
+                    ToastKind.Info);
             }
-            catch (Exception ex) { AppEvents.ShowToast("Lỗi DOM Xóa", ex.Message, ToastKind.Error); }
+            catch (Exception ex) { AppEvents.ShowToast("Lỗi xóa XML", ex.Message, ToastKind.Error); }
         }
 
         private bool TryReadDomSan(out SanBong san)
@@ -472,6 +654,44 @@ namespace QuanLySanBongWpf.Views
                 CboDomFile.SelectedItem = "SanBong.xml";
                 TxtXPathQuery.Text = expr;
                 ExecuteXPath(expr);
+            }
+        }
+
+        private void ChipXPathAttr_Click(object sender, RoutedEventArgs e)
+        {
+            CboDomFile.SelectedItem = "SanBong_Attr.xml";
+            const string expr = "//SanBong[@loaiSan='Sân 7 người']";
+            TxtXPathQuery.Text = expr;
+            ExecuteXPath(expr);
+        }
+
+        private void ChipDomTagName_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                CboDomFile.SelectedItem = "SanBong_Attr.xml";
+                DataTable dt = _domService.DocSanBongThuocTinh();
+                DgXPathResult.ItemsSource = dt.DefaultView;
+                TxtXPathCount.Text = $"GetElementsByTagName + GetAttribute: {dt.Rows.Count} sân";
+            }
+            catch (Exception ex)
+            {
+                AppEvents.ShowToast("Lỗi đọc thuộc tính DOM", ex.Message, ToastKind.Error);
+            }
+        }
+
+        private void ChipLinqQuery_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                CboDomFile.SelectedItem = "SanBong.xml";
+                DataTable dt = _linqService.TimKiemSanBongQuerySyntax("Tất cả", 0);
+                DgXPathResult.ItemsSource = dt.DefaultView;
+                TxtXPathCount.Text = $"LINQ Query Syntax (from...orderby DonGia desc): {dt.Rows.Count} sân";
+            }
+            catch (Exception ex)
+            {
+                AppEvents.ShowToast("Lỗi LINQ Query Syntax", ex.Message, ToastKind.Error);
             }
         }
 
@@ -580,6 +800,13 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnLoadInvalidSample_Click(object sender, RoutedEventArgs e) => LoadInvalidXsdSampleAndValidate();
 
+        private void BtnLoadAttrSample_Click(object sender, RoutedEventArgs e)
+        {
+            CboValMode.SelectedIndex = 0;
+            CboValTable.SelectedItem = "SanBong_Attr";
+            LoadValidationSample("SanBong_Attr", false);
+        }
+
         private void BtnLoadDtdSample_Click(object sender, RoutedEventArgs e)
         {
             CboValMode.SelectedIndex = 1;
@@ -622,20 +849,38 @@ namespace QuanLySanBongWpf.Views
         }
 
         // ============================================================
-        // TAB 3: XSLT STUDIO & RSS 2.0
+        // TAB 3: XSLT & XML+CSS
         // ============================================================
         private void CboXsltTemplate_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!_isLoaded) return;
             CboXsltInvoiceId.IsEnabled = CboXsltTemplate.SelectedIndex == 3;
             LoadSelectedXsltSource();
+            if (CboXsltTemplate.SelectedIndex == 4)
+            {
+                RunSelectedXslt(false);
+            }
         }
 
         private void LoadSelectedXsltSource()
         {
+            int idx = Math.Max(0, Math.Min(4, CboXsltTemplate.SelectedIndex));
+            if (idx == 4)
+            {
+                _isCssPreviewMode = true;
+                string cssPath = Path.Combine(AppPaths.XmlFolder, "SanBong.css");
+                TxtXsltSourceHeader.Text = "Tập tin định kiểu CSS — SanBong.css";
+                TxtXsltLeftBadge.Text = "CSS 3";
+                _lastXsltSource = File.Exists(cssPath) ? File.ReadAllText(cssPath) : "/* Không tìm thấy SanBong.css */";
+                RenderHighlighted(RtbXsltSource, _lastXsltSource);
+                return;
+            }
+
+            _isCssPreviewMode = false;
             string[] names = { "DanhSachSanBong", "DanhSachPhieuDatSan", "BaoCaoDoanhThu", "HoaDonThanhToan" };
-            int idx = Math.Max(0, Math.Min(3, CboXsltTemplate.SelectedIndex));
             string path = AppPaths.GetXsltPath(names[idx]);
+            TxtXsltSourceHeader.Text = $"Mã nguồn XSLT — {names[idx]}.xslt";
+            TxtXsltLeftBadge.Text = "XSLT 1.0";
             _lastXsltSource = File.Exists(path) ? File.ReadAllText(path) : "<!-- Không tìm thấy mẫu XSLT -->";
             RenderHighlighted(RtbXsltSource, _lastXsltSource);
         }
@@ -646,7 +891,29 @@ namespace QuanLySanBongWpf.Views
         {
             try
             {
-                int idx = Math.Max(0, Math.Min(3, CboXsltTemplate.SelectedIndex));
+                int idx = Math.Max(0, Math.Min(4, CboXsltTemplate.SelectedIndex));
+                if (idx == 4)
+                {
+                    _isCssPreviewMode = true;
+                    string xmlCssPath = AppPaths.GetXmlPath("SanBong_Css");
+                    _lastGeneratedHtmlPath = xmlCssPath;
+                    BtnOpenHtmlBrowser.IsEnabled = File.Exists(xmlCssPath);
+                    TxtXsltHtmlHeader.Text = "Tài liệu XML liên kết CSS — SanBong_Css.xml";
+                    TxtXsltRightBadge.Text = "XML + CSS";
+                    _lastXsltHtml = File.Exists(xmlCssPath) ? File.ReadAllText(xmlCssPath) : "";
+                    RenderHighlighted(RtbXsltHtmlOutput, _lastXsltHtml);
+                    if (showToast)
+                        AppEvents.ShowToast("Đã nạp XML + CSS", "Nhấn 'Mở trình duyệt' để xem trình duyệt trình bày trực tiếp SanBong_Css.xml bằng SanBong.css.");
+                    return;
+                }
+
+                _isCssPreviewMode = false;
+                if (idx == 2 && !SessionContext.CanExportRevenueReport)
+                {
+                    if (showToast)
+                        AppEvents.ShowToast("Hạn chế phân quyền", "Mẫu Báo cáo doanh thu (BaoCaoDoanhThu.xslt) chỉ dành cho Admin và Quản lý.", ToastKind.Warning);
+                    return;
+                }
                 string htmlPath;
                 switch (idx)
                 {
@@ -660,6 +927,8 @@ namespace QuanLySanBongWpf.Views
                 }
                 _lastGeneratedHtmlPath = htmlPath;
                 BtnOpenHtmlBrowser.IsEnabled = File.Exists(htmlPath);
+                TxtXsltHtmlHeader.Text = $"Kết quả HTML5 — {Path.GetFileName(htmlPath)}";
+                TxtXsltRightBadge.Text = "HTML5 OUTPUT";
                 _lastXsltHtml = File.Exists(htmlPath) ? File.ReadAllText(htmlPath) : "";
                 RenderHighlighted(RtbXsltHtmlOutput, _lastXsltHtml);
                 if (showToast)
@@ -679,14 +948,20 @@ namespace QuanLySanBongWpf.Views
             {
                 _xsltService.XuatDanhSachSanBongHtml();
                 _xsltService.XuatDanhSachPhieuDatSanHtml();
-                _xsltService.XuatBaoCaoDoanhThuHtml();
+                if (SessionContext.CanExportRevenueReport)
+                {
+                    _xsltService.XuatBaoCaoDoanhThuHtml();
+                }
                 int maHd = CboXsltInvoiceId.SelectedValue != null ? Convert.ToInt32(CboXsltInvoiceId.SelectedValue) : 1;
                 string last = _xsltService.XuatHoaDonThanhToanHtml(maHd);
+                _isCssPreviewMode = false;
                 _lastGeneratedHtmlPath = last;
                 BtnOpenHtmlBrowser.IsEnabled = true;
+                TxtXsltRightBadge.Text = "HTML5 OUTPUT";
                 _lastXsltHtml = File.ReadAllText(last);
                 RenderHighlighted(RtbXsltHtmlOutput, _lastXsltHtml);
-                AppEvents.ShowToast("Đã xuất toàn bộ 4 mẫu XSLT", $"Lưu tại thư mục Reports ({Path.GetFileName(last)}...).");
+                int count = SessionContext.CanExportRevenueReport ? 4 : 3;
+                AppEvents.ShowToast($"Đã xuất {count} mẫu XSLT", $"Lưu tại thư mục Reports ({Path.GetFileName(last)}...).");
             }
             catch (Exception ex)
             {
@@ -696,126 +971,117 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnOpenHtmlBrowser_Click(object sender, RoutedEventArgs e)
         {
+            if (_isCssPreviewMode)
+            {
+                OpenLocalHttpRoute("/xml/SanBong_Css.xml", "XML + CSS");
+                return;
+            }
             if (!string.IsNullOrWhiteSpace(_lastGeneratedHtmlPath))
             {
                 _xsltService.MoTrongTrinhDuyet(_lastGeneratedHtmlPath);
             }
         }
 
-        private void ShowRssEmptyPrompt()
+        // ============================================================
+        // TAB 4: WEB XML (JS DOM & AJAX) & RSS 2.0 READER
+        // ============================================================
+        private void OpenLocalHttpRoute(string relativeRoute, string label)
         {
-            RssCardsPanel.Children.Clear();
-            var hint = new Border
+            try
             {
-                Padding = new Thickness(16),
-                CornerRadius = new CornerRadius(10),
-                BorderThickness = new Thickness(1),
-                Margin = new Thickness(0, 6, 0, 0)
-            };
-            hint.SetResourceReference(Border.BackgroundProperty, "SurfaceSubtleBrush");
-            hint.SetResourceReference(Border.BorderBrushProperty, "BorderBrushDefault");
-            var sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-            var t1 = new TextBlock { Text = "Đọc tin thể thao / bóng đá trực tiếp từ RSS 2.0", FontSize = 13, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center };
-            t1.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
-            var t2 = new TextBlock { Text = "Bấm 'Tải RSS' để tải XML thực tế từ VnExpress, hiển thị thẻ tin tức và bật 'Xem XML gốc' để xem cấu trúc <rss> / <item>.", FontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
-            t2.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondaryBrush");
-            sp.Children.Add(t1);
-            sp.Children.Add(t2);
-            hint.Child = sp;
-            RssCardsPanel.Children.Add(hint);
+                string baseUrl = LocalXmlHttpServer.Instance.EnsureStarted();
+                string url = baseUrl + relativeRoute;
+                TxtLocalHttpStatus.Text = $"Máy chủ HTTP cục bộ đang chạy tại {baseUrl} — Đã mở {url}";
+                Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
+                AppEvents.ShowToast($"Đã mở {label}", $"Trình duyệt đang tải {url} (không bị chặn CORS file:///).", ToastKind.Info);
+            }
+            catch (Exception ex)
+            {
+                AppEvents.ShowToast("Lỗi mở trình duyệt HTTP cục bộ", ex.Message, ToastKind.Error);
+            }
+        }
+
+        private void BtnOpenJsAjaxDemo_Click(object sender, RoutedEventArgs e) =>
+            OpenLocalHttpRoute("/demo-js", "Trình xem JS XML DOM & AJAX");
+
+        private void BtnOpenXmlCssDemo_Click(object sender, RoutedEventArgs e) =>
+            OpenLocalHttpRoute("/xml/SanBong_Css.xml", "XML + CSS");
+
+        private void CboRssPreset_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_isLoaded) return;
+            if (CboRssPreset.SelectedItem is ComboBoxItem item && item.Tag is string preset)
+            {
+                TxtRssUrl.Text = preset;
+            }
+        }
+
+        private async void LoadOfflineRssInitial()
+        {
+            try
+            {
+                RssFeedResult res = await _rssService.LayTinRssAsync(RssFootballService.OfflinePresetKey);
+                BindRssResult(res);
+            }
+            catch { }
         }
 
         private async void BtnLoadRss_Click(object sender, RoutedEventArgs e)
         {
             BtnLoadRss.IsEnabled = false;
-            BtnLoadRss.Content = "Đang tải...";
-            string url = TxtRssUrl.Text.Trim();
+            TxtRssStatus.Text = "Đang tải và phân tích cấu trúc XML RSS 2.0...";
             try
             {
-                RssFetchResult res = await Task.Run(() => _rssService.DocTinRssThucTe(url, 15));
-                TxtRssChannelMeta.Text = $"{res.ChannelTitle} • {res.Items.Count} tin XML thực tế";
-                _lastRssRawXml = res.RawXml;
-                RenderHighlighted(RtbRssRawXml, _lastRssRawXml);
-                RenderRssCards(res.Items);
-                AppEvents.ShowToast("Tải RSS XML thành công", $"Đã đọc {res.Items.Count} bài viết từ {res.ChannelTitle}.");
+                RssFeedResult res = await _rssService.LayTinRssAsync(TxtRssUrl.Text);
+                BindRssResult(res);
+                AppEvents.ShowToast(
+                    res.IsOfflineFallback ? "Đã nạp mẫu RSS 2.0 cục bộ" : "Tải RSS 2.0 trực tuyến thành công",
+                    res.StatusMessage,
+                    res.IsOfflineFallback ? ToastKind.Info : ToastKind.Success);
             }
             catch (Exception ex)
             {
-                TxtRssChannelMeta.Text = "Lỗi tải nguồn RSS: " + ex.Message;
-                AppEvents.ShowToast("Không thể tải RSS", ex.Message, ToastKind.Warning);
+                TxtRssStatus.Text = "Lỗi đọc RSS 2.0: " + ex.Message;
+                AppEvents.ShowToast("Lỗi đọc RSS 2.0", ex.Message, ToastKind.Error);
             }
             finally
             {
                 BtnLoadRss.IsEnabled = true;
-                BtnLoadRss.Content = "Tải RSS";
             }
         }
 
-        private void RenderRssCards(List<RssTinTuc> items)
+        private void BindRssResult(RssFeedResult res)
         {
-            RssCardsPanel.Children.Clear();
-            foreach (var item in items)
+            if (res == null) return;
+            int cdataCount = res.Items.Count(x => x.HasCData);
+            TxtRssChannelHeader.Text = $"{res.ChannelTitle} ({res.Items.Count} tin • {cdataCount} mục CDATA)";
+            TxtRssStatus.Text = res.StatusMessage;
+            LstRssItems.ItemsSource = res.Items;
+            BtnOpenRssArticle.IsEnabled = false;
+            RenderHighlighted(RtbRssRawXml, res.RawXml ?? "");
+        }
+
+        private void LstRssItems_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var item = LstRssItems.SelectedItem as RssFeedItem;
+            BtnOpenRssArticle.IsEnabled = item != null &&
+                (item.Link?.StartsWith("http://", StringComparison.OrdinalIgnoreCase) == true ||
+                 item.Link?.StartsWith("https://", StringComparison.OrdinalIgnoreCase) == true);
+        }
+
+        private void BtnOpenRssArticle_Click(object sender, RoutedEventArgs e)
+        {
+            if (LstRssItems.SelectedItem is RssFeedItem item && !string.IsNullOrWhiteSpace(item.Link))
             {
-                var card = new Border
+                try
                 {
-                    Margin = new Thickness(0, 0, 4, 8),
-                    Padding = new Thickness(12, 10, 12, 10),
-                    CornerRadius = new CornerRadius(9),
-                    BorderThickness = new Thickness(1),
-                    Cursor = Cursors.Hand
-                };
-                card.SetResourceReference(Border.BackgroundProperty, "SurfaceSubtleBrush");
-                card.SetResourceReference(Border.BorderBrushProperty, "BorderBrushDefault");
-
-                var stack = new StackPanel();
-                var title = new TextBlock
+                    Process.Start(new ProcessStartInfo { FileName = item.Link, UseShellExecute = true });
+                }
+                catch (Exception ex)
                 {
-                    Text = item.TieuDe,
-                    FontSize = 13,
-                    FontWeight = FontWeights.SemiBold,
-                    TextWrapping = TextWrapping.Wrap
-                };
-                title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
-                stack.Children.Add(title);
-
-                var date = new TextBlock { Text = item.NgayDang, FontSize = 11, Margin = new Thickness(0, 3, 0, 4) };
-                date.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryBrush");
-                stack.Children.Add(date);
-
-                var desc = new TextBlock
-                {
-                    Text = item.MoTa,
-                    FontSize = 12,
-                    TextWrapping = TextWrapping.Wrap,
-                    MaxHeight = 40,
-                    TextTrimming = TextTrimming.CharacterEllipsis
-                };
-                desc.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondaryBrush");
-                stack.Children.Add(desc);
-
-                card.Child = stack;
-                string link = item.DuongDan;
-                card.MouseLeftButtonUp += (s, ev) =>
-                {
-                    if (RssFootballService.IsSafeHttpUrl(link))
-                    {
-                        try { Process.Start(new ProcessStartInfo { FileName = link, UseShellExecute = true }); } catch { }
-                    }
-                    else
-                    {
-                        AppEvents.ShowToast("Liên kết không hợp lệ", "Chỉ mở liên kết HTTP/HTTPS an toàn.", ToastKind.Warning);
-                    }
-                };
-                RssCardsPanel.Children.Add(card);
+                    AppEvents.ShowToast("Không thể mở liên kết bài viết", ex.Message, ToastKind.Error);
+                }
             }
-        }
-
-        private void ChkShowRawRss_Changed(object sender, RoutedEventArgs e)
-        {
-            if (!_isLoaded) return;
-            bool showRaw = ChkShowRawRss.IsChecked == true;
-            RssCardsScroll.Visibility = showRaw ? Visibility.Collapsed : Visibility.Visible;
-            RtbRssRawXml.Visibility = showRaw ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private static void SelectCombo(ComboBox cbo, string text)
@@ -829,5 +1095,48 @@ namespace QuanLySanBongWpf.Views
                 }
             }
         }
+
+        // ============================================================
+        // TAB 4: 3-TIER RBAC MATRIX & XML DIRECTORY SHORTCUTS
+        // ============================================================
+        private class RoleMatrixRow
+        {
+            public string ChucNang { get; set; }
+            public string Admin { get; set; }
+            public string QuanLy { get; set; }
+            public string NhanVien { get; set; }
+            public string HienTai { get; set; }
+        }
+
+        private void PopulateRoleMatrix()
+        {
+            string Perm(bool ok) => ok ? "✓ Cho phép" : "✕ Khóa";
+            var rows = new List<RoleMatrixRow>
+            {
+                new RoleMatrixRow { ChucNang = "Lịch đặt sân & POS / In Hóa đơn XSLT", Admin = "✓", QuanLy = "✓", NhanVien = "✓", HienTai = "✓ Cho phép" },
+                new RoleMatrixRow { ChucNang = "Thêm / Sửa Khách hàng", Admin = "✓", QuanLy = "✓", NhanVien = "✓", HienTai = "✓ Cho phép" },
+                new RoleMatrixRow { ChucNang = "Xóa Khách hàng", Admin = "✓", QuanLy = "✓", NhanVien = "✕", HienTai = Perm(SessionContext.CanDeleteCustomer) },
+                new RoleMatrixRow { ChucNang = "Thêm / Sửa / Xóa Sân bóng & Dịch vụ", Admin = "✓", QuanLy = "✓", NhanVien = "Xem", HienTai = Perm(SessionContext.CanManageCatalog) },
+                new RoleMatrixRow { ChucNang = "Quản trị Tài khoản (Tab Tài khoản)", Admin = "✓", QuanLy = "✕", NhanVien = "✕", HienTai = Perm(SessionContext.CanManageAccounts) },
+                new RoleMatrixRow { ChucNang = "Thống kê Doanh thu & LINQ to XML", Admin = "✓", QuanLy = "✓", NhanVien = "✕", HienTai = Perm(SessionContext.CanViewAnalytics) },
+                new RoleMatrixRow { ChucNang = "Báo cáo doanh thu XSLT", Admin = "✓", QuanLy = "✓", NhanVien = "✕", HienTai = Perm(SessionContext.CanExportRevenueReport) },
+                new RoleMatrixRow { ChucNang = "XML Studio: Bảng TaiKhoan.xml", Admin = "✓", QuanLy = "✕", NhanVien = "✕", HienTai = Perm(SessionContext.CanAccessTaiKhoanXml) },
+                new RoleMatrixRow { ChucNang = "XML Studio: Nhập XML → SQL (Upsert)", Admin = "✓", QuanLy = "✓", NhanVien = "✕", HienTai = Perm(SessionContext.CanImportXmlToSql) },
+                new RoleMatrixRow { ChucNang = "XML Studio: DOM / LINQ / Attribute Sửa XML", Admin = "✓", QuanLy = "✓", NhanVien = "Xem", HienTai = Perm(SessionContext.CanEditXmlDom) },
+                new RoleMatrixRow { ChucNang = "XML Studio: XPath, XSD/DTD, XSLT/CSS, RSS & JS", Admin = "✓", QuanLy = "✓", NhanVien = "✓", HienTai = "✓ Cho phép" }
+            };
+            DgRoleMatrix.ItemsSource = rows;
+        }
+
+        private void OpenFolderSafe(string path)
+        {
+            try { AppPaths.EnsureDirectories(); Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+            catch (Exception ex) { AppEvents.ShowToast("Lỗi mở thư mục", ex.Message, ToastKind.Error); }
+        }
+
+        private void BtnOpenXmlDir_Click(object sender, RoutedEventArgs e) => OpenFolderSafe(AppPaths.XmlFolder);
+        private void BtnOpenXsdDir_Click(object sender, RoutedEventArgs e) => OpenFolderSafe(AppPaths.XsdFolder);
+        private void BtnOpenXsltDir_Click(object sender, RoutedEventArgs e) => OpenFolderSafe(AppPaths.XsltFolder);
+        private void BtnOpenHtmlDir_Click(object sender, RoutedEventArgs e) => OpenFolderSafe(AppPaths.HtmlFolder);
     }
 }

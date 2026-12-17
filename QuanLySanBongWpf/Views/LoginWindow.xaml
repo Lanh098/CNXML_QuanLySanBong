@@ -77,7 +77,7 @@
         <Grid Grid.Column="1" Background="{DynamicResource CardBgBrush}" Margin="0">
             <StackPanel VerticalAlignment="Center" Margin="48,32">
                 <TextBlock Text="Đăng nhập hệ thống" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                <TextBlock Text="Nhập tài khoản Quản lý hoặc Nhân viên để tiếp tục làm việc."
+                <TextBlock Text="Nhập tài khoản Admin, Quản lý hoặc Nhân viên để tiếp tục làm việc."
                            FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,24"/>
 
                 <TextBlock Text="Tên đăng nhập" Style="{StaticResource FieldLabelStyle}"/>
@@ -112,17 +112,17 @@
                         Background="{DynamicResource SurfaceSubtleBrush}"
                         BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1">
                     <StackPanel>
-                        <TextBlock Text="Tài khoản demo kiểm thử nhanh (bấm để điền):" FontSize="11.5"
+                        <TextBlock Text="Tài khoản demo 3 cấp phân quyền (bấm để điền nhanh):" FontSize="11.5"
                                    FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
                         <WrapPanel>
                             <Button Style="{StaticResource ChipButtonStyle}" Margin="0,0,8,6" Click="ChipAdmin_Click">
-                                <TextBlock Text="Bùi Tá Lanh (Admin) • admin / admin123" FontSize="11.5"/>
+                                <TextBlock Text="Admin (Toàn quyền) • admin / admin123" FontSize="11.5"/>
                             </Button>
                             <Button Style="{StaticResource ChipButtonStyle}" Margin="0,0,8,6" Click="ChipQuanLy_Click">
-                                <TextBlock Text="Ngô Võ Quý (Quản lý) • quanly01 / 123456" FontSize="11.5"/>
+                                <TextBlock Text="Quản lý (Vận hành) • quanly01 / 123456" FontSize="11.5"/>
                             </Button>
                             <Button Style="{StaticResource ChipButtonStyle}" Margin="0,0,0,0" Click="ChipStaff_Click">
-                                <TextBlock Text="Nhân viên • nhanvien01 / 123456" FontSize="11.5"/>
+                                <TextBlock Text="Nhân viên (Thu ngân) • nhanvien01 / 123456" FontSize="11.5"/>
                             </Button>
                         </WrapPanel>
                     </StackPanel>

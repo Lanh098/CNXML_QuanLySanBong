@@ -4,73 +4,75 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,4,12">
             <!-- 4 KPI CARDS -->
-            <UniformGrid Columns="4" Margin="0,0,0,16">
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0">
+            <UniformGrid x:Name="KpiUniformGrid" Columns="4" Margin="0,0,-10,8">
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,10,10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="TỔNG SỐ SÂN BÓNG" Style="{StaticResource KpiLabelStyle}"/>
+                            <TextBlock Text="TỔNG SỐ SÂN BÓNG" Style="{StaticResource KpiLabelStyle}" TextTrimming="CharacterEllipsis"/>
                             <TextBlock x:Name="TxtKpiSan" Text="0" Style="{StaticResource KpiValueStyle}" Margin="0,6,0,2"/>
-                            <TextBlock x:Name="TxtKpiSanSub" Text="Sân 5 &amp; Sân 7 người" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="TxtKpiSanSub" Text="Sân 5 &amp; Sân 7 người" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                        <Border Grid.Column="1" Width="42" Height="42" CornerRadius="11" Background="{DynamicResource PrimarySoftBrush}" VerticalAlignment="Top">
+                        <Border Grid.Column="1" Width="42" Height="42" CornerRadius="11" Background="{DynamicResource PrimarySoftBrush}" VerticalAlignment="Top" Margin="6,0,0,0">
                             <Path Data="{StaticResource IconPitch}" Width="20" Height="20" Stretch="Uniform"
                                   Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </Grid>
                 </Border>
 
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0">
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,10,10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="KHÁCH HÀNG ĐĂNG KÝ" Style="{StaticResource KpiLabelStyle}"/>
+                            <TextBlock Text="KHÁCH HÀNG ĐĂNG KÝ" Style="{StaticResource KpiLabelStyle}" TextTrimming="CharacterEllipsis"/>
                             <TextBlock x:Name="TxtKpiKhach" Text="0" Style="{StaticResource KpiValueStyle}" Margin="0,6,0,2"/>
-                            <TextBlock Text="Dữ liệu đồng bộ SQL &amp; XML" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock Text="Dữ liệu đồng bộ SQL &amp; XML" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                        <Border Grid.Column="1" Width="42" Height="42" CornerRadius="11" Background="{DynamicResource InfoSoftBrush}" VerticalAlignment="Top">
+                        <Border Grid.Column="1" Width="42" Height="42" CornerRadius="11" Background="{DynamicResource InfoSoftBrush}" VerticalAlignment="Top" Margin="6,0,0,0">
                             <Path Data="{StaticResource IconUser}" Width="20" Height="20" Stretch="Uniform"
                                   Stroke="{DynamicResource InfoBrush}" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </Grid>
                 </Border>
 
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0">
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,10,10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="PHIẾU ĐẶT HIỆU LỰC" Style="{StaticResource KpiLabelStyle}"/>
+                            <TextBlock Text="PHIẾU ĐẶT HIỆU LỰC" Style="{StaticResource KpiLabelStyle}" TextTrimming="CharacterEllipsis"/>
                             <TextBlock x:Name="TxtKpiPhieu" Text="0" Style="{StaticResource KpiValueStyle}" Margin="0,6,0,2"/>
-                            <TextBlock x:Name="TxtKpiPhieuSub" Text="Không tính phiếu đã hủy" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="TxtKpiPhieuSub" Text="Không tính phiếu đã hủy" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                        <Border Grid.Column="1" Width="42" Height="42" CornerRadius="11" Background="{DynamicResource PurpleSoftBrush}" VerticalAlignment="Top">
+                        <Border Grid.Column="1" Width="42" Height="42" CornerRadius="11" Background="{DynamicResource PurpleSoftBrush}" VerticalAlignment="Top" Margin="6,0,0,0">
                             <Path Data="{StaticResource IconCalendar}" Width="20" Height="20" Stretch="Uniform"
                                   Stroke="{DynamicResource PurpleBrush}" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </Grid>
                 </Border>
 
-                <Border Style="{StaticResource CardStyle}">
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,10,10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="TỔNG DOANH THU ĐÃ THU" Style="{StaticResource KpiLabelStyle}"/>
-                            <TextBlock x:Name="TxtKpiDoanhThu" Text="0 đ" Style="{StaticResource KpiValueStyle}" Foreground="{DynamicResource PrimaryBrush}" Margin="0,6,0,2"/>
-                            <TextBlock Text="Hóa đơn đã thanh toán" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock Text="TỔNG DOANH THU ĐÃ THU" Style="{StaticResource KpiLabelStyle}" TextTrimming="CharacterEllipsis"/>
+                            <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" MaxHeight="34" Margin="0,6,0,2">
+                                <TextBlock x:Name="TxtKpiDoanhThu" Text="0 đ" Style="{StaticResource KpiValueStyle}" Foreground="{DynamicResource PrimaryBrush}"/>
+                            </Viewbox>
+                            <TextBlock x:Name="TxtKpiDoanhThuSub" Text="Hóa đơn đã thanh toán" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                        <Border Grid.Column="1" Width="42" Height="42" CornerRadius="11" Background="{DynamicResource WarningSoftBrush}" VerticalAlignment="Top">
+                        <Border Grid.Column="1" Width="42" Height="42" CornerRadius="11" Background="{DynamicResource WarningSoftBrush}" VerticalAlignment="Top" Margin="6,0,0,0">
                             <Path Data="{StaticResource IconMoney}" Width="20" Height="20" Stretch="Uniform"
                                   Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -78,66 +80,193 @@
                 </Border>
             </UniformGrid>
 
-            <!-- VISUAL PITCH STATUS BOARD -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+            <!-- HIGHLIGHTED XML TECHNOLOGY HUB -->
+            <Border Style="{StaticResource CardStyle}" Padding="0" Margin="0,0,0,16">
                 <StackPanel>
-                    <DockPanel Margin="0,0,0,14" LastChildFill="False">
-                        <StackPanel DockPanel.Dock="Left">
-                            <TextBlock Text="Sơ đồ tình trạng sân bóng" Style="{StaticResource SectionTitleStyle}"/>
-                            <TextBlock Text="Bấm 'Đặt nhanh' để mở lịch sân đúng mã sân, hoặc 'POS / Thanh toán' với sân đang sử dụng." Style="{StaticResource SubtitleTextStyle}" Margin="0,2,0,0"/>
-                        </StackPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Background="{DynamicResource PrimarySoftBrush}" CornerRadius="10" Padding="8,4" Margin="0,0,6,0">
-                                <TextBlock Text="Sẵn sàng" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextOnSoftBrush}"/>
-                            </Border>
-                            <Border Background="{DynamicResource InfoSoftBrush}" CornerRadius="10" Padding="8,4" Margin="0,0,6,0">
-                                <TextBlock Text="Đang sử dụng" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource InfoTextOnSoftBrush}"/>
-                            </Border>
-                            <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="10" Padding="8,4" Margin="0,0,12,0">
-                                <TextBlock Text="Bảo trì" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WarningTextOnSoftBrush}"/>
-                            </Border>
-                            <Button Style="{StaticResource SecondaryButtonStyle}" MinHeight="32" Padding="11,4" Click="BtnOpenXmlStudio_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource IconXmlCode}" Width="13" Height="13" Stretch="Uniform"
-                                          Stroke="{DynamicResource PurpleBrush}" StrokeThickness="2" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Mở XML Studio" FontSize="12" Margin="6,0,0,0"/>
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </DockPanel>
+                    <Border Height="4" CornerRadius="11,11,0,0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#7C3AED" Offset="0"/>
+                                <GradientStop Color="#059669" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <StackPanel Margin="18,16,18,18">
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="{DynamicResource PurpleSoftBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <TextBlock Text="CÔNG NGHỆ XML" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource PurpleTextOnSoftBrush}"/>
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="Trung tâm Công nghệ XML — Các kỹ thuật cốt lõi"
+                                               Style="{StaticResource SectionTitleStyle}" FontSize="15.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock x:Name="TxtDashboardRoleScope" Text="Phạm vi quyền hạn hiện tại"
+                                           Style="{StaticResource SubtitleTextStyle}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            </StackPanel>
+                            <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource PrimaryButtonStyle}" MinHeight="34" Padding="13,5" Margin="0,2,8,2" Click="BtnOpenXmlStudio_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconXmlCode}" Width="13" Height="13" Stretch="Uniform"
+                                              Stroke="#FFFFFF" StrokeThickness="2" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Mở XML Studio" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="6,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="0,2,8,2" Click="BtnOpenRbacMatrix_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconLock}" Width="13" Height="13" Stretch="Uniform"
+                                              Stroke="{DynamicResource PurpleBrush}" StrokeThickness="1.9" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Phân quyền 3 cấp" FontSize="12" Margin="6,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="0,2,0,2" Click="BtnOpenXmlFolder_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconExternalLink}" Width="13" Height="13" Stretch="Uniform"
+                                              Stroke="{DynamicResource PurpleBrush}" StrokeThickness="1.9" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Mở thư mục XML" FontSize="12" Margin="6,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
+                        </Grid>
 
-                    <UniformGrid x:Name="PitchCardsGrid" Columns="4"/>
+                        <UniformGrid x:Name="XmlShowcaseGrid" Columns="3" Margin="0,0,-12,-12">
+                            <Button Click="BtnXmlFeature_Click" Tag="Tab0" Cursor="Hand" Margin="0,0,12,12" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1" CornerRadius="11" Padding="14,13">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource PrimarySoftBrush}" VerticalAlignment="Top" Margin="0,0,12,0">
+                                            <Path Data="{StaticResource IconSync}" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="2"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="1. SQL ↔ XML &amp; FOR XML AUTO" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="Xuất DataSet.WriteXml, WriteXmlSchema, truy vấn FOR XML AUTO, ELEMENTS và nhập XML → SQL (Upsert Transaction)." FontSize="12" LineHeight="18" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Button>
+
+                            <Button Click="BtnXmlFeature_Click" Tag="Tab1" Cursor="Hand" Margin="0,0,12,12" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1" CornerRadius="11" Padding="14,13">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource InfoSoftBrush}" VerticalAlignment="Top" Margin="0,0,12,0">
+                                            <Path Data="{StaticResource IconTree}" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource InfoBrush}" StrokeThickness="2"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="2. DOM, Attribute &amp; LINQ to XML" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="Cây DOM TreeView, CRUD bằng XmlDocument / XDocument / SetAttribute, truy vấn XPath 1.0 và LINQ Query Syntax." FontSize="12" LineHeight="18" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Button>
+
+                            <Button Click="BtnXmlFeature_Click" Tag="Tab2" Cursor="Hand" Margin="0,0,12,12" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1" CornerRadius="11" Padding="14,13">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource DangerSoftBrush}" VerticalAlignment="Top" Margin="0,0,12,0">
+                                            <Path Data="{StaticResource IconShieldCheck}" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource DangerBrush}" StrokeThickness="2"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="3. XSD, DTD, ENTITY &amp; CDATA" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="Xác thực 7 XSD + SanBong_Attr.xsd (xs:attribute), kiểm định DTD (&lt;!ATTLIST&gt;, &lt;!ENTITY&gt;, CDATA) và chống XXE." FontSize="12" LineHeight="18" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Button>
+
+                            <Button Click="BtnXmlFeature_Click" Tag="Tab3" Cursor="Hand" Margin="0,0,12,12" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1" CornerRadius="11" Padding="14,13">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource WarningSoftBrush}" VerticalAlignment="Top" Margin="0,0,12,0">
+                                            <Path Data="{StaticResource IconFileXml}" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource WarningBrush}" StrokeThickness="2"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="4. XSLT → HTML5 &amp; XML + CSS" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="4 mẫu XSLT (variable, apply-templates, call-template, attribute) và định dạng trực tiếp SanBong_Css.xml bằng CSS." FontSize="12" LineHeight="18" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Button>
+
+                            <Button x:Name="BtnXmlFeatureLinq" Click="BtnXmlFeature_Click" Tag="Analytics" Cursor="Hand" Margin="0,0,12,12" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1" CornerRadius="11" Padding="14,13">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource PurpleSoftBrush}" VerticalAlignment="Top" Margin="0,0,12,0">
+                                            <Path Data="{StaticResource IconAnalytics}" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource PurpleBrush}" StrokeThickness="2"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock x:Name="TxtXmlCardLinqTitle" Text="5. LINQ to XML ↔ SQL (100%)" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock x:Name="TxtXmlCardLinqDesc" Text="Thống kê từ XDocument và đối chiếu trực tiếp khớp 100% với Stored Procedure SQL Server." FontSize="12" LineHeight="18" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Button>
+
+                            <Button Click="BtnXmlFeature_Click" Tag="Tab4" Cursor="Hand" Margin="0,0,12,12" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                <Border Background="{DynamicResource PurpleSoftBrush}" BorderBrush="{DynamicResource PurpleBrush}" BorderThickness="1" CornerRadius="11" Padding="14,13">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource PurpleBrush}" VerticalAlignment="Top" Margin="0,0,12,0">
+                                            <Path Data="{StaticResource IconExternalLink}" Width="17" Height="17" Stretch="Uniform" Stroke="#FFFFFF" StrokeThickness="2"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="6. RSS 2.0 &amp; Web XML (JS/AJAX)" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource PurpleTextOnSoftBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="Đọc tin RSS 2.0 (Thanh Niên / VnExpress / CDATA) và chạy minh họa JavaScript XML DOM + XMLHttpRequest qua HTTP cục bộ." FontSize="12" LineHeight="18" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Button>
+                        </UniformGrid>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
-            <!-- RECENT BOOKINGS -->
-            <Border Style="{StaticResource CardStyle}">
-                <StackPanel>
-                    <DockPanel Margin="0,0,0,12" LastChildFill="False">
-                        <StackPanel DockPanel.Dock="Left">
-                            <TextBlock Text="Phiếu đặt sân gần đây" Style="{StaticResource SectionTitleStyle}"/>
-                            <TextBlock Text="Danh sách 6 lượt đặt sân mới nhất trên toàn hệ thống" Style="{StaticResource SubtitleTextStyle}" Margin="0,2,0,0"/>
-                        </StackPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" MinHeight="32" Padding="12,4"
-                                Click="BtnGoBooking_Click" VerticalAlignment="Center">
-                            <TextBlock Text="Xem lịch sân đầy đủ →" FontSize="12" FontWeight="SemiBold"/>
-                        </Button>
-                    </DockPanel>
-
-                    <DataGrid x:Name="DgRecentBookings" Style="{StaticResource ModernDataGridStyle}"
-                              AutoGenerateColumns="False" MaxHeight="260">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Mã" Binding="{Binding MaDatSan}" Width="56"/>
-                            <DataGridTextColumn Header="Khách hàng" Binding="{Binding TenKhachHang}" Width="1.4*"/>
-                            <DataGridTextColumn Header="Số điện thoại" Binding="{Binding SoDienThoai}" Width="115"/>
-                            <DataGridTextColumn Header="Sân bóng" Binding="{Binding TenSan}" Width="105"/>
-                            <DataGridTextColumn Header="Bắt đầu" Binding="{Binding ThoiGianBatDau, StringFormat='dd/MM/yyyy HH:mm'}" Width="135"/>
-                            <DataGridTextColumn Header="Kết thúc" Binding="{Binding ThoiGianKetThuc, StringFormat='HH:mm'}" Width="78"/>
-                            <DataGridTextColumn Header="Tiền sân" Binding="{Binding TienSan, StringFormat='{}{0:N0} đ'}" Width="110"/>
-                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding TrangThai}" Width="115"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </StackPanel>
+            <!-- COMPACT QUICK OPERATIONS BAR -->
+            <Border Style="{StaticResource CardStyle}" Padding="16,13">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="Lối tắt nghiệp vụ sân bóng (tạo &amp; cập nhật dữ liệu nguồn SQL Server)" Style="{StaticResource SectionTitleStyle}" FontSize="14"/>
+                        <TextBlock Text="Mọi dữ liệu đặt sân, hóa đơn và danh mục sau khi cập nhật đều có thể đồng bộ ngay sang XML bằng nút SQL → XML ở góc trên." Style="{StaticResource SubtitleTextStyle}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="0,2,8,2" Content="Đặt sân mới →" Click="BtnGoBooking_Click"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="0,2,8,2" Content="Hóa đơn &amp; XSLT →" Click="BtnGoBilling_Click"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="0,2,0,2" Content="Danh mục hệ thống →" Click="BtnGoMaster_Click"/>
+                    </WrapPanel>
+                </Grid>
             </Border>
         </StackPanel>
     </ScrollViewer>

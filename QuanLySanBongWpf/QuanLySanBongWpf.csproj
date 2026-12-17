@@ -63,10 +63,6 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Themes\DarkTheme.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
     <Page Include="Themes\Icons.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -83,11 +79,11 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Controls\DonutChartControl.xaml">
+    <Page Include="Views\LoginWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Views\LoginWindow.xaml">
+    <Page Include="Views\ConfirmDialog.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -128,7 +124,6 @@
     <Compile Include="Utilities\SecurityHelper.cs" />
     <Compile Include="Utilities\SessionContext.cs" />
     <Compile Include="Utilities\AppEvents.cs" />
-    <Compile Include="Utilities\ThemeManager.cs" />
     <Compile Include="Utilities\XmlSyntaxHighlighter.cs" />
     <Compile Include="Models\Entities.cs" />
     <Compile Include="DataAccess\DbHelper.cs" />
@@ -146,17 +141,18 @@
     <Compile Include="Business\XsltTransformService.cs" />
     <Compile Include="Business\LinqToXmlService.cs" />
     <Compile Include="Business\RssFootballService.cs" />
+    <Compile Include="Business\LocalXmlHttpServer.cs" />
     <Compile Include="Controls\ToastNotification.xaml.cs">
       <DependentUpon>ToastNotification.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\BarChartControl.xaml.cs">
       <DependentUpon>BarChartControl.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\DonutChartControl.xaml.cs">
-      <DependentUpon>DonutChartControl.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Views\LoginWindow.xaml.cs">
       <DependentUpon>LoginWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\ConfirmDialog.xaml.cs">
+      <DependentUpon>ConfirmDialog.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
@@ -193,6 +189,12 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="XML\*.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="XML\*.css">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Reports\*.html">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

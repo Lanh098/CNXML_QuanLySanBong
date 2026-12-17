@@ -20,11 +20,7 @@ namespace QuanLySanBongWpf.Controls
         {
             InitializeComponent();
             SizeChanged += (s, e) => RenderChart();
-            ThemeManager.ThemeChanged += OnThemeChanged;
-            Unloaded += (s, e) => ThemeManager.ThemeChanged -= OnThemeChanged;
         }
-
-        private void OnThemeChanged(bool isDark) => RenderChart();
 
         public void SetData(IEnumerable<ChartBarItem> items, bool isHorizontal = false, string accentResourceKey = "PrimaryBrush")
         {

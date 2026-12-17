@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Microsoft.Win32;
 using QuanLySanBongWpf.Business;
 using QuanLySanBongWpf.Models;
 using QuanLySanBongWpf.Utilities;
@@ -14,24 +15,110 @@ namespace QuanLySanBongWpf.Views
     {
         private readonly XmlSyncService _xmlSyncService = new XmlSyncService();
         private string _currentPageKey = "";
-        private bool _suppressAutoSyncToast;
 
         public bool RequestedLogout { get; private set; }
 
         public MainWindow()
         {
             InitializeComponent();
+            ApplyAdaptiveWindowBounds();
             Loaded += MainWindow_Loaded;
             Closed += MainWindow_Closed;
+            SizeChanged += MainWindow_SizeChanged;
+            SystemEvents.DisplaySettingsChanged += SystemEvents_DisplaySettingsChanged;
+        }
+
+        public void SetModalDim(bool dimmed)
+        {
+            if (ModalOverlay != null)
+            {
+                ModalOverlay.Visibility = dimmed ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
+        private void ApplyAdaptiveWindowBounds()
+        {
+            Rect work = SystemParameters.WorkArea;
+            if (work.Width <= 0 || work.Height <= 0)
+            {
+                work = new Rect(0, 0, 1280, 720);
+            }
+
+            // Dynamic minimum bounds so the app never traps itself larger than small/scaled displays
+            MinWidth = Math.Min(960, Math.Max(760, Math.Floor(work.Width * 0.85)));
+            MinHeight = Math.Min(600, Math.Max(500, Math.Floor(work.Height * 0.85)));
+
+            const double idealWidth = 1380;
+            const double idealHeight = 840;
+
+            double targetWidth = Math.Min(idealWidth, Math.Max(MinWidth, Math.Floor(work.Width * 0.94)));
+            double targetHeight = Math.Min(idealHeight, Math.Max(MinHeight, Math.Floor(work.Height * 0.92)));
+
+            Width = Math.Min(targetWidth, work.Width);
+            Height = Math.Min(targetHeight, work.Height);
+            Left = work.Left + Math.Floor((work.Width - Width) / 2.0);
+            Top = work.Top + Math.Floor((work.Height - Height) / 2.0);
+
+            // On laptops / scaled screens where ideal windowed size would feel cramped,
+            // open maximized cleanly inside WorkArea while keeping neat Restore bounds.
+            if (work.Width <= 1440 || work.Height <= 860)
+            {
+                WindowState = WindowState.Maximized;
+            }
+        }
+
+        private void SystemEvents_DisplaySettingsChanged(object sender, EventArgs e)
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                Rect work = SystemParameters.WorkArea;
+                if (work.Width <= 0 || work.Height <= 0) return;
+
+                MinWidth = Math.Min(960, Math.Max(760, Math.Floor(work.Width * 0.85)));
+                MinHeight = Math.Min(600, Math.Max(500, Math.Floor(work.Height * 0.85)));
+
+                if (WindowState == WindowState.Normal)
+                {
+                    if (Width > work.Width) Width = Math.Max(MinWidth, Math.Floor(work.Width * 0.94));
+                    if (Height > work.Height) Height = Math.Max(MinHeight, Math.Floor(work.Height * 0.92));
+                    if (Left < work.Left || Left + Width > work.Right)
+                        Left = work.Left + Math.Floor((work.Width - Width) / 2.0);
+                    if (Top < work.Top || Top + Height > work.Bottom)
+                        Top = work.Top + Math.Floor((work.Height - Height) / 2.0);
+                }
+            }));
+        }
+
+        private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            UpdateResponsiveShellLayout(e.NewSize.Width);
+        }
+
+        private void UpdateResponsiveShellLayout(double windowWidth)
+        {
+            if (SidebarColumn == null || MainContentHost == null || TopbarBorder == null) return;
+
+            bool isCompact = windowWidth < 1240;
+            bool isVeryCompact = windowWidth < 1080;
+
+            SidebarColumn.Width = new GridLength(isVeryCompact ? 196 : (isCompact ? 212 : 236));
+            MainContentHost.Margin = isVeryCompact
+                ? new Thickness(12, 10, 12, 10)
+                : (isCompact ? new Thickness(15, 12, 15, 12) : new Thickness(20, 16, 20, 16));
+            ToastOverlay.Margin = isCompact ? new Thickness(0, 0, 14, 14) : new Thickness(0, 0, 20, 20);
+            TopbarBorder.Padding = isCompact ? new Thickness(16, 8, 16, 8) : new Thickness(22, 8, 22, 8);
+
+            TxtPageTitle.FontSize = isVeryCompact ? 15 : (isCompact ? 16 : 17);
+            TxtPageSubtitle.Visibility = isVeryCompact ? Visibility.Collapsed : Visibility.Visible;
+
+            XmlHealthPill.Padding = isCompact ? new Thickness(8, 4, 8, 4) : new Thickness(11, 5, 11, 5);
+            BtnXmlHealth.Margin = isCompact ? new Thickness(0, 0, 8, 0) : new Thickness(0, 0, 10, 0);
         }
 
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
+            UpdateResponsiveShellLayout(ActualWidth > 0 ? ActualWidth : Width);
             BindCurrentUser();
-            _suppressAutoSyncToast = true;
-            ChkAutoSync.IsChecked = AppEvents.AutoSyncXml;
-            _suppressAutoSyncToast = false;
-            UpdateThemeButtonVisual();
 
             AppEvents.DataChanged += OnDataChanged;
             AppEvents.ToastRequested += OnToastRequested;
@@ -45,6 +132,7 @@ namespace QuanLySanBongWpf.Views
 
         private void MainWindow_Closed(object sender, EventArgs e)
         {
+            SystemEvents.DisplaySettingsChanged -= SystemEvents_DisplaySettingsChanged;
             AppEvents.DataChanged -= OnDataChanged;
             AppEvents.ToastRequested -= OnToastRequested;
             AppEvents.NavigationRequested -= OnNavigationRequested;
@@ -61,7 +149,21 @@ namespace QuanLySanBongWpf.Views
                 ? (SessionContext.CurrentUser.TenDangNhap ?? "User")
                 : SessionContext.CurrentUser.HoTen.Trim();
             TxtUserName.Text = hoTen;
-            TxtUserRole.Text = SessionContext.CurrentUser.VaiTro;
+
+            string role = SessionContext.CurrentUser.VaiTro ?? "Nhân viên";
+            TxtUserRole.Text = SessionContext.IsAdmin ? "Admin • Toàn quyền"
+                : (SessionContext.IsQuanLy ? "Quản lý • Vận hành" : "Nhân viên • Thu ngân");
+            RoleBadgePill.ToolTip = SessionContext.RoleScopeDescription;
+
+            string avatarKey = SessionContext.IsAdmin ? "PurpleBrush" : (SessionContext.IsQuanLy ? "PrimaryBrush" : "InfoBrush");
+            string pillBgKey = SessionContext.IsAdmin ? "PurpleSoftBrush" : (SessionContext.IsQuanLy ? "PrimarySoftBrush" : "InfoSoftBrush");
+            string pillFgKey = SessionContext.IsAdmin ? "PurpleTextOnSoftBrush" : (SessionContext.IsQuanLy ? "PrimaryTextOnSoftBrush" : "InfoTextOnSoftBrush");
+            UserAvatarBadge.SetResourceReference(Border.BackgroundProperty, avatarKey);
+            RoleBadgePill.SetResourceReference(Border.BackgroundProperty, pillBgKey);
+            TxtUserRole.SetResourceReference(TextBlock.ForegroundProperty, pillFgKey);
+
+            // Áp dụng phân quyền hiển thị điều hướng
+            NavAnalytics.Visibility = SessionContext.CanViewAnalytics ? Visibility.Visible : Visibility.Collapsed;
 
             string[] parts = hoTen.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             TxtUserInitials.Text = parts.Length >= 2
@@ -71,21 +173,6 @@ namespace QuanLySanBongWpf.Views
 
         private void OnDataChanged(string affectedTable)
         {
-            if (AppEvents.AutoSyncXml && !string.IsNullOrWhiteSpace(affectedTable))
-            {
-                try
-                {
-                    if (affectedTable == "ALL")
-                    {
-                        _xmlSyncService.XuatTatCaBangSangXml(false);
-                    }
-                    else if (XmlSyncService.DanhSachBang.Contains(affectedTable))
-                    {
-                        _xmlSyncService.XuatBangSangXml(affectedTable, false);
-                    }
-                }
-                catch { /* Badge reflects mismatch safely */ }
-            }
             Dispatcher.Invoke(RefreshXmlHealthBadge);
         }
 
@@ -103,6 +190,12 @@ namespace QuanLySanBongWpf.Views
 
         public void NavigateTo(string pageKey, object parameter = null)
         {
+            if (pageKey == "Analytics" && !SessionContext.CanViewAnalytics)
+            {
+                ToastOverlay.Show("Hạn chế phân quyền", "Chức năng Thống kê doanh thu & LINQ to XML chỉ dành cho Admin và Quản lý.", ToastKind.Warning);
+                return;
+            }
+
             _currentPageKey = pageKey;
             SetActiveNav(pageKey);
 
@@ -110,37 +203,43 @@ namespace QuanLySanBongWpf.Views
             switch (pageKey)
             {
                 case "Booking":
-                    TxtPageTitle.Text = "Lịch & Đặt sân thông minh";
-                    TxtPageSubtitle.Text = "Lịch sân trực quan 06:00 – 22:00, phát hiện trùng lịch và giao dịch an toàn";
+                    TxtPageTitle.Text = "Quản lý Đặt sân";
+                    TxtPageSubtitle.Text = "Danh sách phiếu đặt sân, kiểm tra trùng lịch và giao dịch an toàn (SQL Server)";
                     view = new BookingScheduleView(parameter);
                     break;
                 case "PosBilling":
-                    TxtPageTitle.Text = "Thu ngân & POS dịch vụ";
-                    TxtPageSubtitle.Text = "Ghi nhận dịch vụ nhanh, lập hóa đơn và xuất hóa đơn HTML qua XSLT";
+                    TxtPageTitle.Text = "Hóa đơn & Xuất XSLT";
+                    TxtPageSubtitle.Text = "Lập hóa đơn thanh toán, ghi nhận dịch vụ và xuất hóa đơn HTML5 bằng XSLT";
                     view = new PosBillingView(parameter);
                     break;
                 case "MasterData":
                     TxtPageTitle.Text = "Danh mục hệ thống";
-                    TxtPageSubtitle.Text = "Quản lý sân bóng, khách hàng, dịch vụ và phân quyền tài khoản";
+                    TxtPageSubtitle.Text = SessionContext.CanManageAccounts
+                        ? "Quản lý sân bóng, khách hàng, dịch vụ và phân quyền tài khoản (Toàn quyền Admin)"
+                        : (SessionContext.CanManageCatalog
+                            ? "Quản lý sân bóng, khách hàng và dịch vụ (Phạm vi Quản lý)"
+                            : "Tra cứu sân bóng/dịch vụ và cập nhật khách hàng (Phạm vi Nhân viên)");
                     view = new MasterDataView();
                     break;
                 case "XmlStudio":
                     TxtPageTitle.Text = "XML Studio — Trung tâm Công nghệ XML";
-                    TxtPageSubtitle.Text = "SQL ↔ XML (FOR XML AUTO), Cây DOM & XPath, Kiểm định XSD/DTD Sandbox, XSLT & RSS 2.0";
-                    view = new XmlStudioView();
+                    TxtPageSubtitle.Text = "SQL ↔ XML (FOR XML AUTO), DOM/LINQ/XPath, XSD/DTD/CDATA, XSLT/CSS, RSS 2.0 & JS/AJAX";
+                    view = new XmlStudioView(parameter);
                     break;
                 case "Analytics":
-                    TxtPageTitle.Text = "Thống kê trực quan & LINQ to XML";
-                    TxtPageSubtitle.Text = "So sánh trực tiếp kết quả thống kê giữa SQL Server và LINQ to XML (100% đối chiếu)";
+                    TxtPageTitle.Text = "Thống kê & Đối chiếu LINQ to XML";
+                    TxtPageSubtitle.Text = "So sánh trực tiếp kết quả thống kê giữa LINQ to XML (XDocument) và SQL Server (Stored Procedure)";
                     view = new AnalyticsView();
                     break;
                 default:
-                    TxtPageTitle.Text = "Tổng quan & Tình trạng sân";
-                    TxtPageSubtitle.Text = "Theo dõi nhanh hoạt động sân bóng, doanh thu và trạng thái dữ liệu XML";
+                    TxtPageTitle.Text = "Tổng quan — Hệ thống Công nghệ XML";
+                    TxtPageSubtitle.Text = "Truy cập nhanh các kỹ thuật XML, số liệu tổng quan và trạng thái đồng bộ dữ liệu";
                     view = new DashboardView();
                     break;
             }
 
+            TxtPageTitle.ToolTip = TxtPageTitle.Text;
+            TxtPageSubtitle.ToolTip = TxtPageSubtitle.Text;
             MainContentHost.Content = view;
         }
 
@@ -165,7 +264,9 @@ namespace QuanLySanBongWpf.Views
         {
             try
             {
-                List<XmlTableSyncInfo> infos = _xmlSyncService.LayTrangThaiDongBoTatCaBang();
+                List<XmlTableSyncInfo> infos = _xmlSyncService.LayTrangThaiDongBoTatCaBang()
+                    .Where(x => XmlSyncService.CanAccessTable(x.TableName))
+                    .ToList();
                 int total = infos.Count;
                 int xsdOk = infos.Count(x => x.XmlExists && x.XsdValid);
                 int fullSync = infos.Count(x => x.IsInSync);
@@ -219,20 +320,6 @@ namespace QuanLySanBongWpf.Views
             NavigateTo("XmlStudio");
         }
 
-        private void ChkAutoSync_Changed(object sender, RoutedEventArgs e)
-        {
-            AppEvents.AutoSyncXml = ChkAutoSync.IsChecked == true;
-            if (IsLoaded && !_suppressAutoSyncToast)
-            {
-                ToastOverlay.Show(
-                    AppEvents.AutoSyncXml ? "Đã bật Tự đồng bộ XML" : "Đã tắt Tự đồng bộ XML",
-                    AppEvents.AutoSyncXml
-                        ? "Mọi thay đổi SQL sẽ tự động cập nhật file XML tương ứng."
-                        : "Chế độ thủ công: các thử nghiệm DOM/XSD của bạn sẽ không bị ghi đè.",
-                    ToastKind.Info);
-            }
-        }
-
         private void BtnQuickSync_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -250,29 +337,6 @@ namespace QuanLySanBongWpf.Views
             catch (Exception ex)
             {
                 ToastOverlay.Show("Lỗi đồng bộ XML", ex.Message, ToastKind.Error);
-            }
-        }
-
-        private void BtnThemeToggle_Click(object sender, RoutedEventArgs e)
-        {
-            ThemeManager.ToggleTheme();
-            UpdateThemeButtonVisual();
-        }
-
-        public void SetTheme(bool dark)
-        {
-            ThemeManager.ApplyTheme(dark);
-            UpdateThemeButtonVisual();
-        }
-
-        private void UpdateThemeButtonVisual()
-        {
-            bool isDark = ThemeManager.IsDark;
-            TxtThemeLabel.Text = isDark ? "Sáng" : "Tối";
-            string iconKey = isDark ? "IconSun" : "IconMoon";
-            if (Application.Current != null && Application.Current.TryFindResource(iconKey) is Geometry g)
-            {
-                ThemeIcon.Data = g;
             }
         }
 

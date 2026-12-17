@@ -7,26 +7,26 @@
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="16"/>
-                    <ColumnDefinition Width="340"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition x:Name="SanFormCol" Width="330"/>
                 </Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14">
                     <DockPanel>
-                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
-                            <TextBox x:Name="TxtSearchSan" Style="{StaticResource ModernTextBoxStyle}" Width="220" TextChanged="SanFilter_Changed"/>
-                            <ComboBox x:Name="CboFilterSanType" Style="{StaticResource ModernComboBoxStyle}" Width="125" Margin="8,0,0,0" SelectionChanged="SanFilter_Changed">
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <TextBox x:Name="TxtSearchSan" Style="{StaticResource ModernTextBoxStyle}" Width="200" Margin="0,0,8,4" TextChanged="SanFilter_Changed"/>
+                            <ComboBox x:Name="CboFilterSanType" Style="{StaticResource ModernComboBoxStyle}" Width="122" Margin="0,0,8,4" SelectionChanged="SanFilter_Changed">
                                 <ComboBoxItem Content="Tất cả" IsSelected="True"/>
                                 <ComboBoxItem Content="Sân 5 người"/>
                                 <ComboBoxItem Content="Sân 7 người"/>
                                 <ComboBoxItem Content="Sân 11 người"/>
                             </ComboBox>
-                            <ComboBox x:Name="CboFilterSanStatus" Style="{StaticResource ModernComboBoxStyle}" Width="125" Margin="8,0,0,0" SelectionChanged="SanFilter_Changed">
+                            <ComboBox x:Name="CboFilterSanStatus" Style="{StaticResource ModernComboBoxStyle}" Width="122" Margin="0,0,0,4" SelectionChanged="SanFilter_Changed">
                                 <ComboBoxItem Content="Tất cả" IsSelected="True"/>
                                 <ComboBoxItem Content="Sẵn sàng"/>
                                 <ComboBoxItem Content="Đang sử dụng"/>
                                 <ComboBoxItem Content="Bảo trì"/>
                             </ComboBox>
-                        </StackPanel>
+                        </WrapPanel>
                         <DataGrid x:Name="DgSanBong" Style="{StaticResource ModernDataGridStyle}" AutoGenerateColumns="False" SelectionChanged="DgSanBong_SelectionChanged">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Mã" Binding="{Binding MaSan}" Width="54"/>
@@ -34,41 +34,48 @@
                                 <DataGridTextColumn Header="Loại sân" Binding="{Binding LoaiSan}" Width="110"/>
                                 <DataGridTextColumn Header="Đơn giá/giờ" Binding="{Binding DonGiaTheoGio, StringFormat='{}{0:N0} đ'}" Width="115"/>
                                 <DataGridTextColumn Header="Trạng thái" Binding="{Binding TrangThai}" Width="110"/>
-                                <DataGridTextColumn Header="Ghi chú" Binding="{Binding GhiChu}" Width="*"/>
+                                <DataGridTextColumn Header="Ghi chú" Binding="{Binding GhiChu}" Width="*" MinWidth="130"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
                 </Border>
-                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
-                    <StackPanel>
-                        <TextBlock Text="Thông tin sân bóng" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,12"/>
-                        <TextBlock Text="Tên sân *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="TxtSanTen" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
-                        <TextBlock Text="Loại sân *" Style="{StaticResource FieldLabelStyle}"/>
-                        <ComboBox x:Name="CboSanLoai" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,10">
-                            <ComboBoxItem Content="Sân 5 người" IsSelected="True"/>
-                            <ComboBoxItem Content="Sân 7 người"/>
-                            <ComboBoxItem Content="Sân 11 người"/>
-                        </ComboBox>
-                        <TextBlock Text="Đơn giá theo giờ (VNĐ) *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="TxtSanGia" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
-                        <TextBlock Text="Trạng thái" Style="{StaticResource FieldLabelStyle}"/>
-                        <ComboBox x:Name="CboSanTrangThai" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,10">
-                            <ComboBoxItem Content="Sẵn sàng" IsSelected="True"/>
-                            <ComboBoxItem Content="Đang sử dụng"/>
-                            <ComboBoxItem Content="Bảo trì"/>
-                        </ComboBox>
-                        <TextBlock Text="Ghi chú" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="TxtSanGhiChu" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,14"/>
-                        <UniformGrid Columns="2" Margin="0,0,0,8">
-                            <Button Style="{StaticResource PrimaryButtonStyle}" Content="Thêm mới" Margin="0,0,6,0" Click="BtnSanAdd_Click"/>
-                            <Button Style="{StaticResource InfoButtonStyle}" Content="Cập nhật" Click="BtnSanUpdate_Click"/>
-                        </UniformGrid>
-                        <UniformGrid Columns="2">
-                            <Button Style="{StaticResource DangerButtonStyle}" Content="Xóa sân" Margin="0,0,6,0" Click="BtnSanDelete_Click"/>
-                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Làm mới" Click="BtnSanReset_Click"/>
-                        </UniformGrid>
-                    </StackPanel>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,6,0">
+                            <TextBlock Text="Thông tin sân bóng" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10"/>
+                            <Border x:Name="BannerSanReadOnly" Visibility="Collapsed" Background="{DynamicResource InfoSoftBrush}"
+                                    BorderBrush="{DynamicResource InfoBrush}" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,0,0,10">
+                                <TextBlock Text="Chế độ chỉ xem (Nhân viên). Chỉ Admin / Quản lý được thay đổi danh mục sân bóng."
+                                           FontSize="11.5" Foreground="{DynamicResource InfoTextOnSoftBrush}" TextWrapping="Wrap"/>
+                            </Border>
+                            <TextBlock Text="Tên sân *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TxtSanTen" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="Loại sân *" Style="{StaticResource FieldLabelStyle}"/>
+                            <ComboBox x:Name="CboSanLoai" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,10">
+                                <ComboBoxItem Content="Sân 5 người" IsSelected="True"/>
+                                <ComboBoxItem Content="Sân 7 người"/>
+                                <ComboBoxItem Content="Sân 11 người"/>
+                            </ComboBox>
+                            <TextBlock Text="Đơn giá theo giờ (VNĐ) *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TxtSanGia" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="Trạng thái" Style="{StaticResource FieldLabelStyle}"/>
+                            <ComboBox x:Name="CboSanTrangThai" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,10">
+                                <ComboBoxItem Content="Sẵn sàng" IsSelected="True"/>
+                                <ComboBoxItem Content="Đang sử dụng"/>
+                                <ComboBoxItem Content="Bảo trì"/>
+                            </ComboBox>
+                            <TextBlock Text="Ghi chú" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TxtSanGhiChu" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,14"/>
+                            <UniformGrid x:Name="SanEditActionsRow1" Columns="2" Margin="0,0,0,8">
+                                <Button x:Name="BtnSanAdd" Style="{StaticResource PrimaryButtonStyle}" Content="Thêm mới" Margin="0,0,6,0" Click="BtnSanAdd_Click"/>
+                                <Button x:Name="BtnSanUpdate" Style="{StaticResource InfoButtonStyle}" Content="Cập nhật" Click="BtnSanUpdate_Click"/>
+                            </UniformGrid>
+                            <UniformGrid x:Name="SanEditActionsRow2" Columns="2">
+                                <Button x:Name="BtnSanDelete" Style="{StaticResource DangerButtonStyle}" Content="Xóa sân" Margin="0,0,6,0" Click="BtnSanDelete_Click"/>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Làm mới" Click="BtnSanReset_Click"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Border>
             </Grid>
         </TabItem>
@@ -78,15 +85,15 @@
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="16"/>
-                    <ColumnDefinition Width="340"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition x:Name="KhFormCol" Width="330"/>
                 </Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14">
                     <DockPanel>
-                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
-                            <TextBox x:Name="TxtSearchKh" Style="{StaticResource ModernTextBoxStyle}" Width="280" TextChanged="TxtSearchKh_TextChanged"/>
-                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Tìm kiếm" Margin="8,0,0,0" Click="BtnSearchKh_Click"/>
-                        </StackPanel>
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <TextBox x:Name="TxtSearchKh" Style="{StaticResource ModernTextBoxStyle}" Width="240" Margin="0,0,8,4" TextChanged="TxtSearchKh_TextChanged"/>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Tìm kiếm" Margin="0,0,0,4" Click="BtnSearchKh_Click"/>
+                        </WrapPanel>
                         <DataGrid x:Name="DgKhachHang" Style="{StaticResource ModernDataGridStyle}" AutoGenerateColumns="False" SelectionChanged="DgKhachHang_SelectionChanged">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Mã" Binding="{Binding MaKhachHang}" Width="54"/>
@@ -98,26 +105,33 @@
                         </DataGrid>
                     </DockPanel>
                 </Border>
-                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
-                    <StackPanel>
-                        <TextBlock Text="Thông tin khách hàng" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,12"/>
-                        <TextBlock Text="Họ và tên *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="TxtKhTen" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
-                        <TextBlock Text="Số điện thoại *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="TxtKhSdt" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
-                        <TextBlock Text="Email" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="TxtKhEmail" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
-                        <TextBlock Text="Địa chỉ" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="TxtKhDiaChi" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,14"/>
-                        <UniformGrid Columns="2" Margin="0,0,0,8">
-                            <Button Style="{StaticResource PrimaryButtonStyle}" Content="Thêm mới" Margin="0,0,6,0" Click="BtnKhAdd_Click"/>
-                            <Button Style="{StaticResource InfoButtonStyle}" Content="Cập nhật" Click="BtnKhUpdate_Click"/>
-                        </UniformGrid>
-                        <UniformGrid Columns="2">
-                            <Button Style="{StaticResource DangerButtonStyle}" Content="Xóa khách" Margin="0,0,6,0" Click="BtnKhDelete_Click"/>
-                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Làm mới" Click="BtnKhReset_Click"/>
-                        </UniformGrid>
-                    </StackPanel>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,6,0">
+                            <TextBlock Text="Thông tin khách hàng" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10"/>
+                            <Border x:Name="BannerKhDeleteLocked" Visibility="Collapsed" Background="{DynamicResource InfoSoftBrush}"
+                                    BorderBrush="{DynamicResource InfoBrush}" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,0,0,10">
+                                <TextBlock Text="Nhân viên được thêm và cập nhật khách hàng; quyền xóa chỉ dành cho Quản lý / Admin."
+                                           FontSize="11.5" Foreground="{DynamicResource InfoTextOnSoftBrush}" TextWrapping="Wrap"/>
+                            </Border>
+                            <TextBlock Text="Họ và tên *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TxtKhTen" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="Số điện thoại *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TxtKhSdt" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="Email" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TxtKhEmail" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="Địa chỉ" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TxtKhDiaChi" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,14"/>
+                            <UniformGrid Columns="2" Margin="0,0,0,8">
+                                <Button Style="{StaticResource PrimaryButtonStyle}" Content="Thêm mới" Margin="0,0,6,0" Click="BtnKhAdd_Click"/>
+                                <Button Style="{StaticResource InfoButtonStyle}" Content="Cập nhật" Click="BtnKhUpdate_Click"/>
+                            </UniformGrid>
+                            <UniformGrid Columns="2">
+                                <Button x:Name="BtnKhDelete" Style="{StaticResource DangerButtonStyle}" Content="Xóa khách" Margin="0,0,6,0" Click="BtnKhDelete_Click"/>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Làm mới" Click="BtnKhReset_Click"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Border>
             </Grid>
         </TabItem>
@@ -127,8 +141,8 @@
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="16"/>
-                    <ColumnDefinition Width="340"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition x:Name="DvFormCol" Width="330"/>
                 </Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14">
                     <DataGrid x:Name="DgDichVu" Style="{StaticResource ModernDataGridStyle}" AutoGenerateColumns="False" SelectionChanged="DgDichVu_SelectionChanged">
@@ -142,42 +156,49 @@
                         </DataGrid.Columns>
                     </DataGrid>
                 </Border>
-                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
-                    <StackPanel>
-                        <TextBlock Text="Thông tin dịch vụ" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,12"/>
-                        <TextBlock Text="Tên dịch vụ *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="TxtDvTen" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
-                        <TextBlock Text="Đơn vị tính *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="TxtDvDvt" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
-                        <TextBlock Text="Đơn giá (VNĐ) *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="TxtDvGia" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
-                        <TextBlock Text="Số lượng tồn *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="TxtDvTon" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
-                        <TextBlock Text="Trạng thái" Style="{StaticResource FieldLabelStyle}"/>
-                        <ComboBox x:Name="CboDvTrangThai" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,14">
-                            <ComboBoxItem Content="Đang kinh doanh" IsSelected="True"/>
-                            <ComboBoxItem Content="Ngừng kinh doanh"/>
-                        </ComboBox>
-                        <UniformGrid Columns="2" Margin="0,0,0,8">
-                            <Button Style="{StaticResource PrimaryButtonStyle}" Content="Thêm mới" Margin="0,0,6,0" Click="BtnDvAdd_Click"/>
-                            <Button Style="{StaticResource InfoButtonStyle}" Content="Cập nhật" Click="BtnDvUpdate_Click"/>
-                        </UniformGrid>
-                        <UniformGrid Columns="2">
-                            <Button Style="{StaticResource DangerButtonStyle}" Content="Xóa DV" Margin="0,0,6,0" Click="BtnDvDelete_Click"/>
-                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Làm mới" Click="BtnDvReset_Click"/>
-                        </UniformGrid>
-                    </StackPanel>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,6,0">
+                            <TextBlock Text="Thông tin dịch vụ" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10"/>
+                            <Border x:Name="BannerDvReadOnly" Visibility="Collapsed" Background="{DynamicResource InfoSoftBrush}"
+                                    BorderBrush="{DynamicResource InfoBrush}" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,0,0,10">
+                                <TextBlock Text="Chế độ chỉ xem (Nhân viên). Chỉ Admin / Quản lý được thay đổi danh mục &amp; giá dịch vụ."
+                                           FontSize="11.5" Foreground="{DynamicResource InfoTextOnSoftBrush}" TextWrapping="Wrap"/>
+                            </Border>
+                            <TextBlock Text="Tên dịch vụ *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TxtDvTen" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="Đơn vị tính *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TxtDvDvt" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="Đơn giá (VNĐ) *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TxtDvGia" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="Số lượng tồn *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TxtDvTon" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="Trạng thái" Style="{StaticResource FieldLabelStyle}"/>
+                            <ComboBox x:Name="CboDvTrangThai" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,14">
+                                <ComboBoxItem Content="Đang kinh doanh" IsSelected="True"/>
+                                <ComboBoxItem Content="Ngừng kinh doanh"/>
+                            </ComboBox>
+                            <UniformGrid x:Name="DvEditActionsRow1" Columns="2" Margin="0,0,0,8">
+                                <Button x:Name="BtnDvAdd" Style="{StaticResource PrimaryButtonStyle}" Content="Thêm mới" Margin="0,0,6,0" Click="BtnDvAdd_Click"/>
+                                <Button x:Name="BtnDvUpdate" Style="{StaticResource InfoButtonStyle}" Content="Cập nhật" Click="BtnDvUpdate_Click"/>
+                            </UniformGrid>
+                            <UniformGrid x:Name="DvEditActionsRow2" Columns="2">
+                                <Button x:Name="BtnDvDelete" Style="{StaticResource DangerButtonStyle}" Content="Xóa DV" Margin="0,0,6,0" Click="BtnDvDelete_Click"/>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Làm mới" Click="BtnDvReset_Click"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Border>
             </Grid>
         </TabItem>
 
-        <!-- TAB 4: TAI KHOAN (QUAN LY ONLY) -->
-        <TabItem x:Name="TabTaiKhoan" Header="Tài khoản &amp; Phân quyền" Style="{StaticResource ModernTabItemStyle}">
+        <!-- TAB 4: TAI KHOAN (ADMIN ONLY) -->
+        <TabItem x:Name="TabTaiKhoan" Header="Tài khoản &amp; Phân quyền (Admin)" Style="{StaticResource ModernTabItemStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="16"/>
-                    <ColumnDefinition Width="340"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition x:Name="TkFormCol" Width="330"/>
                 </Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14">
                     <DataGrid x:Name="DgTaiKhoan" Style="{StaticResource ModernDataGridStyle}" AutoGenerateColumns="False" SelectionChanged="DgTaiKhoan_SelectionChanged">
@@ -191,9 +212,9 @@
                         </DataGrid.Columns>
                     </DataGrid>
                 </Border>
-                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16">
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel>
+                        <StackPanel Margin="0,0,6,0">
                             <TextBlock Text="Quản lý tài khoản" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,12"/>
                             <TextBlock Text="Tên đăng nhập *" Style="{StaticResource FieldLabelStyle}"/>
                             <TextBox x:Name="TxtTkUser" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,8"/>
@@ -216,6 +237,7 @@
                                     <ComboBox x:Name="CboTkVaiTro" Style="{StaticResource ModernComboBoxStyle}">
                                         <ComboBoxItem Content="Nhân viên" IsSelected="True"/>
                                         <ComboBoxItem Content="Quản lý"/>
+                                        <ComboBoxItem Content="Admin"/>
                                     </ComboBox>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.Linq;
@@ -24,7 +23,20 @@ namespace QuanLySanBongWpf.Views
         public AnalyticsView()
         {
             InitializeComponent();
-            Loaded += (s, e) => LoadAnalytics();
+            Loaded += (s, e) =>
+            {
+                UpdateResponsiveColumns(ActualWidth);
+                LoadAnalytics();
+            };
+            SizeChanged += (s, e) => UpdateResponsiveColumns(e.NewSize.Width);
+        }
+
+        private void UpdateResponsiveColumns(double width)
+        {
+            if (AnalyticsKpiGrid != null && width > 0)
+            {
+                AnalyticsKpiGrid.Columns = width >= 880 ? 4 : 2;
+            }
         }
 
         public void SetSourceMode(bool useLinq)
@@ -102,20 +114,12 @@ namespace QuanLySanBongWpf.Views
                 TxtStatTopService.Text = ov.DichVuBanChayNhat;
                 TxtStatTopServiceSub.Text = $"{ov.SoLuongDichVuBanChay} đơn vị đã bán (ChiTietDichVu.xml)";
                 TxtRevChartSub.Text = "Nguồn: LINQ to XML (HoaDon.xml — GroupBy NgayLap)";
+                TxtDailyTableSub.Text = "Đang hiển thị số liệu tổng hợp bằng LINQ to XML (HoaDon.xml)";
 
                 ChartRevenueDaily.SetData(_linqService.ThongKeDoanhThuTheoNgayTuXml(), isHorizontal: false, accentResourceKey: "PrimaryBrush");
-
-                var share = _linqService.ThongKeTyTrongDoanhThuTuXml();
-                decimal shareSum = share.Sum(s => s.Value);
-                ChartRevenueShare.SetData(share, FormatCompactVnd(shareSum), "Tổng thu gộp");
-
+                DgDailyRevenue.ItemsSource = _linqService.DoanhThuChiTietTheoNgayTuXml().DefaultView;
                 ChartTopPitches.SetData(_linqService.ThongKeSanSuDungNhieuTuXml(), isHorizontal: true, accentResourceKey: "PrimaryBrush");
                 ChartTopServices.SetData(_linqService.ThongKeDichVuNhieuNhatTuXml(), isHorizontal: true, accentResourceKey: "InfoBrush");
-
-                var pay = _linqService.ThongKePhuongThucThanhToanTuXml();
-                ChartPaymentMethods.SetData(pay, FormatCompactVnd(ov.TongDoanhThu), "Thực thu");
-
-                DgStatusSummary.ItemsSource = _linqService.ThongKePhieuTheoTrangThaiTuXml().DefaultView;
             }
             catch (Exception ex)
             {
@@ -145,8 +149,11 @@ namespace QuanLySanBongWpf.Views
                 TxtStatTopService.Text = topDv;
                 TxtStatTopServiceSub.Text = $"{topSl} đơn vị đã bán (SQL)";
                 TxtRevChartSub.Text = "Nguồn: SQL Server (dbo.sp_ThongKeDoanhThu)";
+                TxtDailyTableSub.Text = "Đang hiển thị số liệu trực tiếp từ SQL Server (dbo.sp_ThongKeDoanhThu)";
 
                 DataTable dtDaily = _sqlDal.DoanhThuTheoNgay(new DateTime(2020, 1, 1), new DateTime(2030, 12, 31));
+                DgDailyRevenue.ItemsSource = dtDaily.DefaultView;
+
                 var dailyBars = dtDaily.AsEnumerable().Select(r =>
                 {
                     DateTime d = Convert.ToDateTime(r["Ngay"]);
@@ -160,9 +167,6 @@ namespace QuanLySanBongWpf.Views
                     };
                 }).ToList();
                 ChartRevenueDaily.SetData(dailyBars, isHorizontal: false, accentResourceKey: "InfoBrush");
-
-                var share = _sqlDal.TyTrongDoanhThuSql();
-                ChartRevenueShare.SetData(share, FormatCompactVnd(share.Sum(s => s.Value)), "Tổng thu gộp");
 
                 DataTable dtSan = _sqlDal.SanSuDungNhieu();
                 var sanBars = dtSan.AsEnumerable().Select(r => new ChartBarItem
@@ -182,21 +186,11 @@ namespace QuanLySanBongWpf.Views
                     SubLabel = r["DonViTinh"].ToString()
                 }).ToList();
                 ChartTopServices.SetData(dvBars, isHorizontal: true, accentResourceKey: "InfoBrush");
-
-                ChartPaymentMethods.SetData(_sqlDal.PhuongThucThanhToanSql(), FormatCompactVnd(rev), "Thực thu");
-                DgStatusSummary.ItemsSource = _sqlDal.PhieuTheoTrangThai().DefaultView;
             }
             catch (Exception ex)
             {
                 AppEvents.ShowToast("Lỗi đọc SQL Server", ex.Message, ToastKind.Error);
             }
-        }
-
-        private static string FormatCompactVnd(decimal v)
-        {
-            if (v >= 1000000m) return $"{v / 1000000m:0.##} tr";
-            if (v >= 1000m) return $"{v / 1000m:0} k";
-            return v.ToString("0");
         }
 
         private void BtnSourceLinq_Click(object sender, RoutedEventArgs e) => SetSourceMode(true);

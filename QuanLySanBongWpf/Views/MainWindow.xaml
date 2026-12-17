@@ -3,14 +3,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:QuanLySanBongWpf.Controls"
         Title="Sân Bóng Pro — Ứng dụng Công nghệ XML Quản lý sân bóng đá"
-        Width="1380" Height="840"
-        MinWidth="1180" MinHeight="720"
-        WindowStartupLocation="CenterScreen"
+        Width="1280" Height="760"
+        MinWidth="960" MinHeight="600"
+        WindowStartupLocation="Manual"
         Background="{DynamicResource AppBgBrush}"
         TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="240"/>
+            <ColumnDefinition x:Name="SidebarColumn" Width="232"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
@@ -43,15 +43,18 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource PrimaryBrush}">
+                                <Border x:Name="UserAvatarBadge" Width="34" Height="34" CornerRadius="17" Background="{DynamicResource PrimaryBrush}">
                                     <TextBlock x:Name="TxtUserInitials" Text="AD" FontSize="12.5" FontWeight="Bold"
                                                Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                                     <TextBlock x:Name="TxtUserName" Text="Quản trị viên" FontSize="12.5" FontWeight="SemiBold"
                                                Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock x:Name="TxtUserRole" Text="Quản lý" FontSize="11"
-                                               Foreground="{DynamicResource PrimaryBrush}" FontWeight="SemiBold"/>
+                                    <Border x:Name="RoleBadgePill" HorizontalAlignment="Left" CornerRadius="6" Padding="6,2" Margin="0,3,0,0"
+                                            Background="{DynamicResource PrimarySoftBrush}">
+                                        <TextBlock x:Name="TxtUserRole" Text="Admin" FontSize="10.5"
+                                                   Foreground="{DynamicResource PrimaryTextOnSoftBrush}" FontWeight="Bold"/>
+                                    </Border>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -68,14 +71,44 @@
                 <!-- Navigation Menu -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12">
                     <StackPanel>
-                        <TextBlock Text="VẬN HÀNH SÂN BÓNG" FontSize="10.5" FontWeight="Bold"
-                                   Foreground="{DynamicResource TextMutedBrush}" Margin="22,4,0,6"/>
+                        <!-- HIGHLIGHTED XML CORE SECTION -->
+                        <StackPanel Orientation="Horizontal" Margin="20,2,14,6">
+                            <TextBlock Text="TRỌNG TÂM CÔNG NGHỆ XML" FontSize="10" FontWeight="Bold"
+                                       Foreground="{DynamicResource PurpleBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <Button x:Name="NavXmlStudio" Style="{StaticResource NavButtonStyle}" HorizontalContentAlignment="Stretch" Click="Nav_Click" CommandParameter="XmlStudio">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconXmlCode}" Width="16" Height="16" Stretch="Uniform"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9" VerticalAlignment="Center"/>
+                                    <TextBlock Text="XML Studio" Margin="12,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        Background="{DynamicResource PurpleSoftBrush}" CornerRadius="5" Padding="6,2">
+                                    <TextBlock Text="CORE" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource PurpleTextOnSoftBrush}"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+
+                        <Button x:Name="NavAnalytics" Style="{StaticResource NavButtonStyle}" Click="Nav_Click" CommandParameter="Analytics">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconAnalytics}" Width="16" Height="16" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" VerticalAlignment="Center"/>
+                                <TextBlock Text="Thống kê &amp; LINQ XML" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrushDefault}" Margin="18,12,18,12"/>
+
+                        <TextBlock Text="VẬN HÀNH SÂN BÓNG" FontSize="10" FontWeight="Bold"
+                                   Foreground="{DynamicResource TextMutedBrush}" Margin="20,0,0,6"/>
 
                         <Button x:Name="NavDashboard" Style="{StaticResource NavButtonStyle}" Click="Nav_Click" CommandParameter="Dashboard">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconDashboard}" Width="16" Height="16" Stretch="Uniform"
                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" VerticalAlignment="Center"/>
-                                <TextBlock Text="Tổng quan &amp; Sân" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Tổng quan" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
@@ -83,7 +116,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconCalendar}" Width="16" Height="16" Stretch="Uniform"
                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" VerticalAlignment="Center"/>
-                                <TextBlock Text="Lịch &amp; Đặt sân" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Đặt sân" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
@@ -91,7 +124,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconPos}" Width="16" Height="16" Stretch="Uniform"
                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" VerticalAlignment="Center"/>
-                                <TextBlock Text="Thu ngân &amp; POS" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Hóa đơn &amp; XSLT" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
@@ -102,33 +135,6 @@
                                 <TextBlock Text="Danh mục hệ thống" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-
-                        <Border Height="1" Background="{DynamicResource BorderBrushDefault}" Margin="18,14,18,12"/>
-
-                        <TextBlock Text="CÔNG NGHỆ XML" FontSize="10.5" FontWeight="Bold"
-                                   Foreground="{DynamicResource TextMutedBrush}" Margin="22,0,0,6"/>
-
-                        <Button x:Name="NavXmlStudio" Style="{StaticResource NavButtonStyle}" Click="Nav_Click" CommandParameter="XmlStudio">
-                            <Grid Width="184">
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Path Data="{StaticResource IconXmlCode}" Width="16" Height="16" Stretch="Uniform"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9" VerticalAlignment="Center"/>
-                                    <TextBlock Text="XML Studio" Margin="12,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <Border HorizontalAlignment="Right" VerticalAlignment="Center"
-                                        Background="{DynamicResource PurpleSoftBrush}" CornerRadius="5" Padding="5,2">
-                                    <TextBlock Text="CORE" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource PurpleTextOnSoftBrush}"/>
-                                </Border>
-                            </Grid>
-                        </Button>
-
-                        <Button x:Name="NavAnalytics" Style="{StaticResource NavButtonStyle}" Click="Nav_Click" CommandParameter="Analytics">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconAnalytics}" Width="16" Height="16" Stretch="Uniform"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" VerticalAlignment="Center"/>
-                                <TextBlock Text="Thống kê &amp; LINQ" Margin="12,0,0,0" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>
@@ -137,25 +143,30 @@
         <!-- RIGHT SHELL: TOPBAR + CONTENT -->
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
-                <RowDefinition Height="64"/>
+                <RowDefinition Height="Auto" MinHeight="60"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
             <!-- TOPBAR -->
-            <Border Grid.Row="0" Background="{DynamicResource TopbarBgBrush}"
-                    BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="0,0,0,1" Padding="24,0">
-                <DockPanel LastChildFill="False">
-                    <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+            <Border x:Name="TopbarBorder" Grid.Row="0" Background="{DynamicResource TopbarBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="0,0,0,1" Padding="22,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
                         <TextBlock x:Name="TxtPageTitle" Text="Tổng quan &amp; Sân bóng" FontSize="17" FontWeight="Bold"
-                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                   Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
                         <TextBlock x:Name="TxtPageSubtitle" Text="Theo dõi nhanh tình trạng sân, doanh thu và trạng thái đồng bộ XML"
-                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
 
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- Live XML Health Badge -->
                         <Button x:Name="BtnXmlHealth" Cursor="Hand" BorderThickness="0" Background="Transparent"
-                                Click="BtnXmlHealth_Click" Margin="0,0,12,0"
+                                Click="BtnXmlHealth_Click" Margin="0,0,10,0"
                                 ToolTip="Bấm để mở XML Studio kiểm tra đồng bộ SQL ↔ XML và XSD">
                             <Border x:Name="XmlHealthPill" Background="{DynamicResource PrimarySoftBrush}"
                                     BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="1"
@@ -169,41 +180,28 @@
                             </Border>
                         </Button>
 
-                        <!-- Auto-Sync XML Switch (Default OFF per design) -->
-                        <CheckBox x:Name="ChkAutoSync" Style="{StaticResource ToggleSwitchStyle}" IsChecked="False"
-                                  Margin="0,0,12,0" Checked="ChkAutoSync_Changed" Unchecked="ChkAutoSync_Changed"
-                                  ToolTip="Bật để tự động xuất bảng sang XML sau mỗi thao tác thêm/sửa/xóa SQL (Mặc định tắt để giữ thử nghiệm DOM/XSD)">
-                            <TextBlock Text="Tự đồng bộ XML" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                        </CheckBox>
-
                         <!-- Quick SQL -> XML Sync -->
-                        <Button x:Name="BtnQuickSync" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="11,5"
-                                Margin="0,0,8,0" Click="BtnQuickSync_Click" ToolTip="Xuất toàn bộ 7 bảng SQL Server sang thư mục XML">
+                        <Button x:Name="BtnQuickSync" Style="{StaticResource PrimaryButtonStyle}" MinHeight="34" Padding="12,5"
+                                Click="BtnQuickSync_Click" ToolTip="Xuất toàn bộ bảng SQL Server sang thư mục XML">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconSync}" Width="13" Height="13" Stretch="Uniform"
-                                      Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="2" VerticalAlignment="Center"/>
-                                <TextBlock Text="SQL → XML" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"/>
-                            </StackPanel>
-                        </Button>
-
-                        <!-- Theme Switcher -->
-                        <Button x:Name="BtnThemeToggle" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="10,5"
-                                Click="BtnThemeToggle_Click" ToolTip="Chuyển đổi giao diện Sáng / Tối">
-                            <StackPanel Orientation="Horizontal">
-                                <Path x:Name="ThemeIcon" Data="{StaticResource IconMoon}" Width="14" Height="14" Stretch="Uniform"
-                                      Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.8" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="TxtThemeLabel" Text="Tối" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0"/>
+                                      Stroke="#FFFFFF" StrokeThickness="2" VerticalAlignment="Center"/>
+                                <TextBlock Text="Đồng bộ SQL → XML" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="6,0,0,0"/>
                             </StackPanel>
                         </Button>
                     </StackPanel>
-                </DockPanel>
+                </Grid>
             </Border>
 
             <!-- MAIN VIEWPORT -->
             <Grid Grid.Row="1">
-                <ContentControl x:Name="MainContentHost" Margin="22,18,22,18"/>
-                <controls:ToastNotification x:Name="ToastOverlay" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,22,22"/>
+                <ContentControl x:Name="MainContentHost" Margin="18,14,18,14"/>
+                <controls:ToastNotification x:Name="ToastOverlay" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,18"/>
             </Grid>
         </Grid>
+
+        <!-- Subtle Backdrop Overlay when Modal ConfirmDialog is open -->
+        <Border x:Name="ModalOverlay" Grid.ColumnSpan="2" Background="#5A0F172A"
+                Visibility="Collapsed" Panel.ZIndex="999"/>
     </Grid>
 </Window>

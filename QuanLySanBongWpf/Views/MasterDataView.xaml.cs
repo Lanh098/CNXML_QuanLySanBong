@@ -27,13 +27,63 @@ namespace QuanLySanBongWpf.Views
             InitializeComponent();
             Loaded += (s, e) =>
             {
-                TabTaiKhoan.Visibility = SessionContext.IsQuanLy ? Visibility.Visible : Visibility.Collapsed;
+                UpdateResponsiveColumns(ActualWidth);
+                ApplyRolePermissions();
                 LoadSanBong();
                 LoadKhachHang();
                 LoadDichVu();
-                if (SessionContext.IsQuanLy) LoadTaiKhoan();
+                if (SessionContext.CanManageAccounts) LoadTaiKhoan();
                 _loaded = true;
             };
+            SizeChanged += (s, e) => UpdateResponsiveColumns(e.NewSize.Width);
+        }
+
+        private void ApplyRolePermissions()
+        {
+            // Tab Tài khoản chỉ dành cho Admin
+            TabTaiKhoan.Visibility = SessionContext.CanManageAccounts ? Visibility.Visible : Visibility.Collapsed;
+
+            // Sân bóng & Dịch vụ: Admin & Quản lý có toàn quyền CRUD; Nhân viên chỉ xem
+            bool canCatalog = SessionContext.CanManageCatalog;
+            BannerSanReadOnly.Visibility = canCatalog ? Visibility.Collapsed : Visibility.Visible;
+            TxtSanTen.IsReadOnly = !canCatalog;
+            TxtSanGia.IsReadOnly = !canCatalog;
+            TxtSanGhiChu.IsReadOnly = !canCatalog;
+            CboSanLoai.IsEnabled = canCatalog;
+            CboSanTrangThai.IsEnabled = canCatalog;
+            BtnSanAdd.IsEnabled = canCatalog;
+            BtnSanUpdate.IsEnabled = canCatalog;
+            BtnSanDelete.IsEnabled = canCatalog;
+            SanEditActionsRow1.Visibility = canCatalog ? Visibility.Visible : Visibility.Collapsed;
+            BtnSanDelete.Visibility = canCatalog ? Visibility.Visible : Visibility.Collapsed;
+
+            BannerDvReadOnly.Visibility = canCatalog ? Visibility.Collapsed : Visibility.Visible;
+            TxtDvTen.IsReadOnly = !canCatalog;
+            TxtDvDvt.IsReadOnly = !canCatalog;
+            TxtDvGia.IsReadOnly = !canCatalog;
+            TxtDvTon.IsReadOnly = !canCatalog;
+            CboDvTrangThai.IsEnabled = canCatalog;
+            BtnDvAdd.IsEnabled = canCatalog;
+            BtnDvUpdate.IsEnabled = canCatalog;
+            BtnDvDelete.IsEnabled = canCatalog;
+            DvEditActionsRow1.Visibility = canCatalog ? Visibility.Visible : Visibility.Collapsed;
+            BtnDvDelete.Visibility = canCatalog ? Visibility.Visible : Visibility.Collapsed;
+
+            // Khách hàng: Nhân viên được thêm/sửa nhưng không được xóa
+            bool canDelKh = SessionContext.CanDeleteCustomer;
+            BannerKhDeleteLocked.Visibility = canDelKh ? Visibility.Collapsed : Visibility.Visible;
+            BtnKhDelete.IsEnabled = canDelKh;
+            BtnKhDelete.Visibility = canDelKh ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void UpdateResponsiveColumns(double width)
+        {
+            if (width <= 0) return;
+            var colWidth = new GridLength(width < 940 ? 290 : (width < 1100 ? 316 : 340));
+            if (SanFormCol != null) SanFormCol.Width = colWidth;
+            if (KhFormCol != null) KhFormCol.Width = colWidth;
+            if (DvFormCol != null) DvFormCol.Width = colWidth;
+            if (TkFormCol != null) TkFormCol.Width = colWidth;
         }
 
         // === SAN BONG ===
@@ -62,6 +112,7 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnSanAdd_Click(object sender, RoutedEventArgs e)
         {
+            if (!SessionContext.CanManageCatalog) { AppEvents.ShowToast("Không có quyền", "Chỉ Admin hoặc Quản lý mới được thêm sân bóng.", ToastKind.Warning); return; }
             if (!TryReadSan(out SanBong san)) return;
             try
             {
@@ -75,6 +126,7 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnSanUpdate_Click(object sender, RoutedEventArgs e)
         {
+            if (!SessionContext.CanManageCatalog) { AppEvents.ShowToast("Không có quyền", "Chỉ Admin hoặc Quản lý mới được cập nhật sân bóng.", ToastKind.Warning); return; }
             if (!_selSanId.HasValue) { AppEvents.ShowToast("Chưa chọn sân", "Hãy chọn một sân trong bảng.", ToastKind.Warning); return; }
             if (!TryReadSan(out SanBong san)) return;
             san.MaSan = _selSanId.Value;
@@ -90,9 +142,16 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnSanDelete_Click(object sender, RoutedEventArgs e)
         {
+            if (!SessionContext.CanManageCatalog) { AppEvents.ShowToast("Không có quyền", "Chỉ Admin hoặc Quản lý mới được xóa sân bóng.", ToastKind.Warning); return; }
             if (!_selSanId.HasValue) { AppEvents.ShowToast("Chưa chọn sân", "Hãy chọn một sân trong bảng để xóa.", ToastKind.Warning); return; }
-            if (MessageBox.Show($"Bạn có chắc muốn xóa sân bóng #{_selSanId.Value} ('{TxtSanTen.Text.Trim()}')?",
-                "Xác nhận xóa sân", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            if (!ConfirmDialog.ShowConfirm(
+                this,
+                "Xác nhận xóa sân bóng",
+                $"Bạn có chắc chắn muốn xóa sân bóng #{_selSanId.Value} ('{TxtSanTen.Text.Trim()}')?",
+                confirmText: "Xóa sân",
+                cancelText: "Hủy bỏ",
+                kind: ConfirmDialogKind.Danger,
+                detailNote: "Thao tác này không thể hoàn tác. Các sân đã có lịch đặt không thể xóa trực tiếp.")) return;
             try
             {
                 _sanDal.Xoa(_selSanId.Value);
@@ -191,9 +250,16 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnKhDelete_Click(object sender, RoutedEventArgs e)
         {
+            if (!SessionContext.CanDeleteCustomer) { AppEvents.ShowToast("Không có quyền", "Chỉ Admin hoặc Quản lý mới được xóa khách hàng.", ToastKind.Warning); return; }
             if (!_selKhId.HasValue) { AppEvents.ShowToast("Chưa chọn khách hàng", "Hãy chọn một khách hàng trong bảng để xóa.", ToastKind.Warning); return; }
-            if (MessageBox.Show($"Bạn có chắc muốn xóa khách hàng #{_selKhId.Value} ('{TxtKhTen.Text.Trim()}')?",
-                "Xác nhận xóa khách hàng", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            if (!ConfirmDialog.ShowConfirm(
+                this,
+                "Xác nhận xóa khách hàng",
+                $"Bạn có chắc chắn muốn xóa khách hàng #{_selKhId.Value} ('{TxtKhTen.Text.Trim()}')?",
+                confirmText: "Xóa khách hàng",
+                cancelText: "Hủy bỏ",
+                kind: ConfirmDialogKind.Danger,
+                detailNote: "Thao tác này không thể hoàn tác.")) return;
             try
             {
                 _khDal.Xoa(_selKhId.Value);
@@ -228,6 +294,7 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnDvAdd_Click(object sender, RoutedEventArgs e)
         {
+            if (!SessionContext.CanManageCatalog) { AppEvents.ShowToast("Không có quyền", "Chỉ Admin hoặc Quản lý mới được thêm dịch vụ.", ToastKind.Warning); return; }
             if (!TryReadDv(out DichVu dv)) return;
             try
             {
@@ -241,6 +308,7 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnDvUpdate_Click(object sender, RoutedEventArgs e)
         {
+            if (!SessionContext.CanManageCatalog) { AppEvents.ShowToast("Không có quyền", "Chỉ Admin hoặc Quản lý mới được cập nhật dịch vụ.", ToastKind.Warning); return; }
             if (!_selDvId.HasValue) { AppEvents.ShowToast("Chưa chọn dịch vụ", "Hãy chọn một dịch vụ trong bảng.", ToastKind.Warning); return; }
             if (!TryReadDv(out DichVu dv)) return;
             dv.MaDichVu = _selDvId.Value;
@@ -256,9 +324,16 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnDvDelete_Click(object sender, RoutedEventArgs e)
         {
+            if (!SessionContext.CanManageCatalog) { AppEvents.ShowToast("Không có quyền", "Chỉ Admin hoặc Quản lý mới được xóa dịch vụ.", ToastKind.Warning); return; }
             if (!_selDvId.HasValue) { AppEvents.ShowToast("Chưa chọn dịch vụ", "Hãy chọn một dịch vụ trong bảng để xóa.", ToastKind.Warning); return; }
-            if (MessageBox.Show($"Bạn có chắc muốn xóa dịch vụ #{_selDvId.Value} ('{TxtDvTen.Text.Trim()}')?",
-                "Xác nhận xóa dịch vụ", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            if (!ConfirmDialog.ShowConfirm(
+                this,
+                "Xác nhận xóa dịch vụ",
+                $"Bạn có chắc chắn muốn xóa dịch vụ #{_selDvId.Value} ('{TxtDvTen.Text.Trim()}')?",
+                confirmText: "Xóa dịch vụ",
+                cancelText: "Hủy bỏ",
+                kind: ConfirmDialogKind.Danger,
+                detailNote: "Dịch vụ đã phát sinh trong hóa đơn/phiếu đặt không thể xóa — hãy chuyển sang 'Ngừng kinh doanh'.")) return;
             try
             {
                 _dvDal.Xoa(_selDvId.Value);
@@ -317,7 +392,7 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnTkAdd_Click(object sender, RoutedEventArgs e)
         {
-            if (!SessionContext.IsQuanLy) return;
+            if (!SessionContext.CanManageAccounts) { AppEvents.ShowToast("Không có quyền", "Chỉ tài khoản Admin mới được quản lý tài khoản.", ToastKind.Warning); return; }
             string user = TxtTkUser.Text.Trim();
             if (user.Length < 3 || string.IsNullOrWhiteSpace(TxtTkPass.Password) || string.IsNullOrWhiteSpace(TxtTkHoTen.Text))
             { AppEvents.ShowToast("Thiếu thông tin", "Tên đăng nhập (>= 3 ký tự), mật khẩu và họ tên là bắt buộc.", ToastKind.Warning); return; }
@@ -344,7 +419,7 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnTkUpdate_Click(object sender, RoutedEventArgs e)
         {
-            if (!SessionContext.IsQuanLy) return;
+            if (!SessionContext.CanManageAccounts) { AppEvents.ShowToast("Không có quyền", "Chỉ tài khoản Admin mới được cập nhật tài khoản.", ToastKind.Warning); return; }
             if (!_selTkId.HasValue) { AppEvents.ShowToast("Chưa chọn tài khoản", "Hãy chọn một tài khoản trong bảng.", ToastKind.Warning); return; }
             if (string.IsNullOrWhiteSpace(TxtTkHoTen.Text))
             { AppEvents.ShowToast("Thiếu họ tên", "Họ tên tài khoản không được để trống.", ToastKind.Warning); return; }
@@ -357,8 +432,8 @@ namespace QuanLySanBongWpf.Views
             {
                 if (trangThai == "Tạm khóa")
                 { AppEvents.ShowToast("Không thể tự khóa", "Bạn không thể tự khóa tài khoản đang đăng nhập.", ToastKind.Warning); return; }
-                if (!string.Equals(vaiTro, "Quản lý", StringComparison.OrdinalIgnoreCase))
-                { AppEvents.ShowToast("Không thể tự hạ quyền", "Bạn không thể tự hạ quyền tài khoản Quản lý đang đăng nhập.", ToastKind.Warning); return; }
+                if (!string.Equals(vaiTro, "Admin", StringComparison.OrdinalIgnoreCase))
+                { AppEvents.ShowToast("Không thể tự hạ quyền", "Bạn không thể tự hạ quyền tài khoản Admin đang đăng nhập.", ToastKind.Warning); return; }
             }
 
             try
@@ -388,12 +463,18 @@ namespace QuanLySanBongWpf.Views
 
         private void BtnTkDelete_Click(object sender, RoutedEventArgs e)
         {
-            if (!SessionContext.IsQuanLy) return;
+            if (!SessionContext.CanManageAccounts) { AppEvents.ShowToast("Không có quyền", "Chỉ tài khoản Admin mới được xóa tài khoản.", ToastKind.Warning); return; }
             if (!_selTkId.HasValue) { AppEvents.ShowToast("Chưa chọn tài khoản", "Hãy chọn một tài khoản trong bảng để xóa.", ToastKind.Warning); return; }
             if (SessionContext.CurrentUser != null && _selTkId.Value == SessionContext.CurrentUser.MaTaiKhoan)
             { AppEvents.ShowToast("Không thể tự xóa", "Bạn không thể xóa tài khoản đang đăng nhập.", ToastKind.Warning); return; }
-            if (MessageBox.Show($"Bạn có chắc muốn xóa tài khoản #{_selTkId.Value} ('{TxtTkUser.Text.Trim()}')?",
-                "Xác nhận xóa tài khoản", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            if (!ConfirmDialog.ShowConfirm(
+                this,
+                "Xác nhận xóa tài khoản",
+                $"Bạn có chắc chắn muốn xóa tài khoản #{_selTkId.Value} ('{TxtTkUser.Text.Trim()}')?",
+                confirmText: "Xóa tài khoản",
+                cancelText: "Hủy bỏ",
+                kind: ConfirmDialogKind.Danger,
+                detailNote: "Nếu tài khoản đã lập phiếu hoặc hóa đơn, hãy chuyển trạng thái sang 'Tạm khóa'.")) return;
             try
             {
                 _tkDal.Xoa(_selTkId.Value);

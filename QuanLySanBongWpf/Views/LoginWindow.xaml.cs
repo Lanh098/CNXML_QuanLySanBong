@@ -16,6 +16,12 @@ namespace QuanLySanBongWpf.Views
         public LoginWindow()
         {
             InitializeComponent();
+            Rect work = SystemParameters.WorkArea;
+            if (work.Width > 0 && work.Height > 0)
+            {
+                if (Width > work.Width - 24) Width = Math.Max(680, work.Width - 24);
+                if (Height > work.Height - 24) Height = Math.Max(480, work.Height - 24);
+            }
             Loaded += (s, e) =>
             {
                 TxtUsername.Text = "admin";
