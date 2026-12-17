@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Mẫu chuyển đổi XSLT 1.0: xsl:output, xsl:param, xsl:variable, xsl:template, xsl:apply-templates, xsl:call-template, xsl:with-param, xsl:attribute -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:output method="html" encoding="UTF-8" indent="yes" />
   <xsl:param name="NgayXuat" select="''" />
 
   <xsl:template match="/QuanLySanBong">
+    <xsl:variable name="tongSan" select="count(SanBong)" />
+    <xsl:variable name="soSan5" select="count(SanBong[LoaiSan='Sân 5 người'])" />
+    <xsl:variable name="soSan7" select="count(SanBong[LoaiSan='Sân 7 người'])" />
+    <xsl:variable name="soSan11" select="count(SanBong[LoaiSan='Sân 11 người'])" />
+    <xsl:variable name="soSanSanSang" select="count(SanBong[TrangThai='Sẵn sàng'])" />
+
     <xsl:text disable-output-escaping="yes">&lt;!DOCTYPE html&gt;&#10;</xsl:text>
     <html lang="vi">
       <head>
@@ -39,7 +46,7 @@
             </div>
             <div class="meta">
               <div><strong>Ngày xuất:</strong>&#160;<xsl:value-of select="$NgayXuat" /></div>
-              <div><strong>Nguồn dữ liệu:</strong>&#160;SanBong.xml (XSLT)</div>
+              <div><strong>Nguồn dữ liệu:</strong>&#160;SanBong.xml (XSLT 1.0)</div>
             </div>
           </div>
 
@@ -56,40 +63,18 @@
               </tr>
             </thead>
             <tbody>
-              <xsl:for-each select="SanBong">
-                <tr>
-                  <td class="center"><xsl:value-of select="position()" /></td>
-                  <td class="center"><xsl:value-of select="MaSan" /></td>
-                  <td><strong><xsl:value-of select="TenSan" /></strong></td>
-                  <td><xsl:value-of select="LoaiSan" /></td>
-                  <td class="num"><xsl:value-of select="format-number(DonGiaTheoGio, '#,##0')" /> đ</td>
-                  <td class="center">
-                    <xsl:choose>
-                      <xsl:when test="TrangThai = 'Sẵn sàng'">
-                        <span class="badge ok"><xsl:value-of select="TrangThai" /></span>
-                      </xsl:when>
-                      <xsl:when test="TrangThai = 'Đang sử dụng'">
-                        <span class="badge busy"><xsl:value-of select="TrangThai" /></span>
-                      </xsl:when>
-                      <xsl:otherwise>
-                        <span class="badge maint"><xsl:value-of select="TrangThai" /></span>
-                      </xsl:otherwise>
-                    </xsl:choose>
-                  </td>
-                  <td><xsl:value-of select="GhiChu" /></td>
-                </tr>
-              </xsl:for-each>
+              <xsl:apply-templates select="SanBong" />
             </tbody>
           </table>
 
           <div class="summary">
-            <strong>Tổng số sân:</strong>&#160;<xsl:value-of select="count(SanBong)" /> sân
-            &#160;|&#160; <strong>Sân 5 người:</strong>&#160;<xsl:value-of select="count(SanBong[LoaiSan='Sân 5 người'])" />
-            &#160;|&#160; <strong>Sân 7 người:</strong>&#160;<xsl:value-of select="count(SanBong[LoaiSan='Sân 7 người'])" />
-            <xsl:if test="count(SanBong[LoaiSan='Sân 11 người']) &gt; 0">
-              &#160;|&#160; <strong>Sân 11 người:</strong>&#160;<xsl:value-of select="count(SanBong[LoaiSan='Sân 11 người'])" />
+            <strong>Tổng số sân:</strong>&#160;<xsl:value-of select="$tongSan" /> sân
+            &#160;|&#160; <strong>Sân 5 người:</strong>&#160;<xsl:value-of select="$soSan5" />
+            &#160;|&#160; <strong>Sân 7 người:</strong>&#160;<xsl:value-of select="$soSan7" />
+            <xsl:if test="$soSan11 &gt; 0">
+              &#160;|&#160; <strong>Sân 11 người:</strong>&#160;<xsl:value-of select="$soSan11" />
             </xsl:if>
-            &#160;|&#160; <strong>Sẵn sàng:</strong>&#160;<xsl:value-of select="count(SanBong[TrangThai='Sẵn sàng'])" />
+            &#160;|&#160; <strong>Sẵn sàng:</strong>&#160;<xsl:value-of select="$soSanSanSang" />
           </div>
 
           <div class="actions">
@@ -98,5 +83,37 @@
         </div>
       </body>
     </html>
+  </xsl:template>
+
+  <!-- Template con khớp từng phần tử <SanBong> thông qua xsl:apply-templates -->
+  <xsl:template match="SanBong">
+    <tr>
+      <td class="center"><xsl:value-of select="position()" /></td>
+      <td class="center"><xsl:value-of select="MaSan" /></td>
+      <td><strong><xsl:value-of select="TenSan" /></strong></td>
+      <td><xsl:value-of select="LoaiSan" /></td>
+      <td class="num"><xsl:value-of select="format-number(DonGiaTheoGio, '#,##0')" /> đ</td>
+      <td class="center">
+        <xsl:call-template name="RenderTrangThaiBadge">
+          <xsl:with-param name="trangThai" select="TrangThai" />
+        </xsl:call-template>
+      </td>
+      <td><xsl:value-of select="GhiChu" /></td>
+    </tr>
+  </xsl:template>
+
+  <!-- Named template dùng xsl:param + xsl:attribute + xsl:choose/when/otherwise -->
+  <xsl:template name="RenderTrangThaiBadge">
+    <xsl:param name="trangThai" />
+    <span>
+      <xsl:attribute name="class">
+        <xsl:choose>
+          <xsl:when test="$trangThai = 'Sẵn sàng'">badge ok</xsl:when>
+          <xsl:when test="$trangThai = 'Đang sử dụng'">badge busy</xsl:when>
+          <xsl:otherwise>badge maint</xsl:otherwise>
+        </xsl:choose>
+      </xsl:attribute>
+      <xsl:value-of select="$trangThai" />
+    </span>
   </xsl:template>
 </xsl:stylesheet>

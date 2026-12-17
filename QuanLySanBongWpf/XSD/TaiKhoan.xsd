@@ -42,6 +42,7 @@
               <xs:element name="VaiTro">
                 <xs:simpleType>
                   <xs:restriction base="xs:string">
+                    <xs:enumeration value="Admin" />
                     <xs:enumeration value="Quản lý" />
                     <xs:enumeration value="Nhân viên" />
                   </xs:restriction>

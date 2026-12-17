@@ -1,20 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE QuanLySanBong SYSTEM "../XSD/SanBong.dtd">
+<!-- Tài liệu XML sử dụng External DTD, thuộc tính ATTLIST, thực thể ENTITY &donViTien; và CDATA -->
 <QuanLySanBong>
-  <SanBong>
+  <SanBong ma="SB01" nhom="San5" noiBat="Co">
     <MaSan>1</MaSan>
     <TenSan>Sân 5A</TenSan>
     <LoaiSan>Sân 5 người</LoaiSan>
-    <DonGiaTheoGio>220000</DonGiaTheoGio>
+    <DonGiaTheoGio>220000 &donViTien;</DonGiaTheoGio>
     <TrangThai>Sẵn sàng</TrangThai>
-    <GhiChu>Cỏ nhân tạo tiêu chuẩn, gần cổng chính</GhiChu>
+    <GhiChu><![CDATA[Cỏ nhân tạo tiêu chuẩn (khung giờ 06:00 -> 22:00 & có đèn LED)]]></GhiChu>
   </SanBong>
-  <SanBong>
+  <SanBong ma="SB06" nhom="San7">
     <MaSan>6</MaSan>
     <TenSan>Sân 7A</TenSan>
     <LoaiSan>Sân 7 người</LoaiSan>
-    <DonGiaTheoGio>420000</DonGiaTheoGio>
+    <DonGiaTheoGio>420000 &donViTien;</DonGiaTheoGio>
     <TrangThai>Sẵn sàng</TrangThai>
-    <GhiChu>Sân 7 tiêu chuẩn thi đấu phong trào</GhiChu>
+    <GhiChu><![CDATA[Sân 7 tiêu chuẩn thi đấu phong trào — ưu tiên đặt nhóm < 14 người]]></GhiChu>
   </SanBong>
 </QuanLySanBong>

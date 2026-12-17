@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tập tin XML dạng thuộc tính (Attribute), gắn xsi:noNamespaceSchemaLocation và CDATA -->
+<QuanLySanBong xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:noNamespaceSchemaLocation="../XSD/SanBong_Attr.xsd">
+  <SanBong maSan="1" loaiSan="Sân 5 người" trangThai="Sẵn sàng">
+    <TenSan>Sân 5A</TenSan>
+    <DonGia donVi="VNĐ/giờ">220000</DonGia>
+    <GhiChu><![CDATA[Cỏ nhân tạo tiêu chuẩn, gần cổng chính & có mái che]]></GhiChu>
+  </SanBong>
+  <SanBong maSan="2" loaiSan="Sân 5 người" trangThai="Sẵn sàng">
+    <TenSan>Sân 5B</TenSan>
+    <DonGia donVi="VNĐ/giờ">240000</DonGia>
+    <GhiChu><![CDATA[Đèn LED mới, mặt sân bằng phẳng]]></GhiChu>
+  </SanBong>
+  <SanBong maSan="3" loaiSan="Sân 5 người" trangThai="Đang sử dụng">
+    <TenSan>Sân 5C</TenSan>
+    <DonGia donVi="VNĐ/giờ">250000</DonGia>
+    <GhiChu><![CDATA[Sân trung tâm, mặt cỏ êm]]></GhiChu>
+  </SanBong>
+  <SanBong maSan="6" loaiSan="Sân 7 người" trangThai="Sẵn sàng">
+    <TenSan>Sân 7A</TenSan>
+    <DonGia donVi="VNĐ/giờ">420000</DonGia>
+    <GhiChu><![CDATA[Sân 7 tiêu chuẩn thi đấu phong trào]]></GhiChu>
+  </SanBong>
+  <SanBong maSan="8" loaiSan="Sân 7 người" trangThai="Bảo trì">
+    <TenSan>Sân 7C</TenSan>
+    <DonGia donVi="VNĐ/giờ">500000</DonGia>
+    <GhiChu><![CDATA[Sân 7 VIP — đang bảo dưỡng hệ thống chiếu sáng]]></GhiChu>
+  </SanBong>
+</QuanLySanBong>

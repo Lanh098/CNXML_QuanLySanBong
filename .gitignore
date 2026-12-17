@@ -12,7 +12,8 @@ obj/
 *.dll
 
 # Runtime generated HTML reports inside project folder
-QuanLySanBongWpf/Reports/
+QuanLySanBongWpf/Reports/*
+!QuanLySanBongWpf/Reports/Demo_JS_DOM_Ajax.html
 
 # Microsoft Office temporary lock files
 ~$*.docx

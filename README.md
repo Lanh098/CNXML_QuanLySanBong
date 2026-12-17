@@ -43,22 +43,21 @@ CNXML_QuanLySanBong/
 
 ## 2. Trọng tâm Công nghệ XML đã triển khai
 
-1. **Thanh trạng thái XML sống trên Topbar:** Đối chiếu trực tiếp 7/7 bảng SQL Server ↔ XML và trạng thái hợp lệ XSD; hỗ trợ bật/tắt `Tự đồng bộ XML` (mặc định tắt để giữ thử nghiệm DOM/XSD), nút đồng bộ nhanh `SQL → XML` và chuyển giao diện **Sáng / Tối** tức thì.
-2. **XML Studio — Tab 1 (`SQL Server ↔ XML` & `FOR XML AUTO`):**
+1. **Thanh trạng thái XML sống trên Topbar:** Đối chiếu trực tiếp 7/7 bảng SQL Server ↔ XML (6/6 với Quản lý / Nhân viên) và trạng thái hợp lệ XSD, kèm nút đồng bộ thủ công `Đồng bộ SQL → XML` (không tự ghi đè thử nghiệm DOM/XSD).
+2. **XML Studio — Tab 1 (`SQL ↔ XML` & `FOR XML AUTO`):**
    - Xuất SQL → XML bằng cả 2 kỹ thuật giáo trình: ADO.NET `DataSet.WriteXml` (kèm `WriteXmlSchema`) và truy vấn trực tiếp SQL **`FOR XML AUTO, ELEMENTS, ROOT('QuanLySanBong')`** đạt chuẩn XSD (0 lỗi).
    - Nhập XML → SQL luôn kiểm định XSD trước khi mở `SqlTransaction`, thực hiện Upsert/Bỏ qua theo khóa chính và Rollback tự động khi lỗi.
-   - Khóa phân quyền bảng `TaiKhoan` đối với vai trò `Nhân viên` ở cả UI lẫn tầng nghiệp vụ.
-3. **XML Studio — Tab 2 (Cây DOM `XmlDocument` & `XPath Playground`):**
+   - Phân quyền 3 cấp (`Admin` / `Quản lý` / `Nhân viên`) ở cả SQL, `TaiKhoan.xsd`, tầng nghiệp vụ lẫn giao diện.
+3. **XML Studio — Tab 2 (Cây DOM `XmlDocument` & `XPath`):**
    - Dựng cây DOM phân cấp bằng `TreeView`, hỗ trợ thêm/sửa/xóa nút trực tiếp trên `SanBong.xml` (`CreateElement`, `SelectSingleNode`, `RemoveChild`).
    - `XPath Playground` hỗ trợ đầy đủ cả truy vấn tập nút (`//SanBong[...]`) lẫn hàm tổng hợp vô hướng (`count(//SanBong)`, `sum(...)`) thông qua `XPathNavigator.Evaluate`.
 4. **XML Studio — Tab 3 (Kiểm định 7 XSD, DTD & Live Sandbox chống XXE):**
    - Kiểm định 7/7 bảng bằng `XmlReaderSettings` (`ValidationType.Schema`) có bộ nhớ đệm `XmlSchemaSet`; bắt chính xác 5 lỗi dòng/cột trong `SanBong_Loi.xml`.
    - Kiểm định **DTD (`SanBong.dtd`)** bằng `ValidationType.DTD` kết hợp `RestrictedLocalDtdResolver` chặn truy cập file/HTTP ngoài thư mục XSD (chống XXE).
-5. **XML Studio — Tab 4 (`XSLT → HTML5` & `RSS 2.0`):**
-   - Chuyển đổi 4 mẫu báo cáo sang HTML5 chuẩn (`<!DOCTYPE html>`, hỗ trợ in trực tiếp) bằng `XslCompiledTransform`: Danh sách sân bóng, Danh sách phiếu đặt sân, Hóa đơn thanh toán (`HD-6`) và Báo cáo doanh thu.
-   - Đọc tin thể thao **RSS 2.0** trực tiếp từ VnExpress (timeout 15s, kiểm tra URL HTTP/HTTPS an toàn, công tắc xem mã `<rss>` gốc).
-6. **Thống kê trực quan `LINQ to XML ↔ SQL Server`:**
-   - Biểu đồ cột & biểu đồ Donut tự vẽ vector thuần; chuyển 1 bấm giữa **LINQ to XML (`XDocument`)** và **SQL Server (Stored Procedure)** xác nhận khớp **100% (`7.320.000 đ` / 10 hóa đơn)**.
+5. **XML Studio — Tab 4 (`XSLT → HTML5` toàn màn hình song song):**
+   - Chuyển đổi 4 mẫu báo cáo sang HTML5 chuẩn (`<!DOCTYPE html>`, hỗ trợ in trực tiếp) bằng `XslCompiledTransform`: Danh sách sân bóng, Danh sách phiếu đặt sân, Báo cáo doanh thu và Hóa đơn thanh toán — hiển thị song song mã nguồn `.xslt` và kết quả HTML5.
+6. **Thống kê đối chiếu `LINQ to XML ↔ SQL Server`:**
+   - Chuyển 1 bấm giữa **LINQ to XML (`XDocument`)** và **SQL Server (Stored Procedure)** kèm biểu đồ cột & bảng số liệu chi tiết từng ngày xác nhận khớp **100%**.
 
 ---
 
@@ -72,14 +71,14 @@ CNXML_QuanLySanBong/
 
 ---
 
-## 4. Tài khoản đăng nhập demo
+## 4. Tài khoản đăng nhập demo (Phân quyền 3 cấp)
 
 | Vai trò | Họ tên | Tên đăng nhập | Mật khẩu | Phạm vi quyền hạn |
 | --- | --- | --- | --- | --- |
-| Quản lý | Bùi Tá Lanh | `admin` | `admin123` | Toàn quyền (gồm Tab Tài khoản & toàn bộ XML Studio) |
-| Quản lý | Ngô Võ Quý | `quanly01` | `123456` | Toàn quyền |
-| Nhân viên | Lê Văn Hùng | `nhanvien01` | `123456` | Tự động ẩn Tab Tài khoản & khóa bảng `TaiKhoan` trong XML Studio |
-| Nhân viên | Phạm Quốc Bảo | `nhanvien02` | `123456` | Tự động ẩn Tab Tài khoản & khóa bảng `TaiKhoan` trong XML Studio |
+| **Admin** | Bùi Tá Lanh | `admin` | `admin123` | Toàn quyền hệ thống (gồm Tab Tài khoản & 7/7 bảng XML kể cả `TaiKhoan.xml`) |
+| **Quản lý** | Ngô Võ Quý | `quanly01` | `123456` | Toàn quyền vận hành, Danh mục (Sân/Khách/Dịch vụ), Thống kê LINQ & XML Studio 6 bảng nghiệp vụ (khóa `TaiKhoan`) |
+| **Nhân viên** | Lê Văn Hùng | `nhanvien01` | `123456` | Đặt sân, POS, Thêm/Sửa khách hàng; Chỉ xem Sân/Dịch vụ; Ẩn Tài khoản & Thống kê doanh thu; XML Studio chỉ đọc/kiểm định (khóa `TaiKhoan`, Nhập SQL, DOM CRUD) |
+| **Nhân viên** | Phạm Quốc Bảo | `nhanvien02` | `123456` | Giống `nhanvien01` |
 
 ---
 

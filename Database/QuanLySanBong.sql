@@ -36,7 +36,7 @@ GO
    2. TẠO 7 BẢNG DỮ LIỆU CHÍNH CÙNG KHÓA CHÍNH, KHÓA NGOẠI VÀ RÀNG BUỘC
    ============================================================================ */
 
--- Bảng 1: TaiKhoan (Quản lý tài khoản Quản lý / Nhân viên)
+-- Bảng 1: TaiKhoan (Quản lý tài khoản Admin / Quản lý / Nhân viên)
 IF OBJECT_ID(N'dbo.TaiKhoan', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.TaiKhoan (
@@ -51,9 +51,23 @@ BEGIN
 
         CONSTRAINT PK_TaiKhoan PRIMARY KEY (MaTaiKhoan),
         CONSTRAINT UQ_TaiKhoan_TenDangNhap UNIQUE (TenDangNhap),
-        CONSTRAINT CK_TaiKhoan_VaiTro CHECK (VaiTro IN (N'Quản lý', N'Nhân viên')),
+        CONSTRAINT CK_TaiKhoan_VaiTro CHECK (VaiTro IN (N'Admin', N'Quản lý', N'Nhân viên')),
         CONSTRAINT CK_TaiKhoan_TrangThai CHECK (TrangThai IN (N'Hoạt động', N'Tạm khóa'))
     );
+END
+ELSE
+BEGIN
+    -- Đảm bảo ràng buộc CK_TaiKhoan_VaiTro hỗ trợ đủ 3 vai trò Admin / Quản lý / Nhân viên khi chạy lại script
+    IF EXISTS (
+        SELECT 1 FROM sys.check_constraints
+        WHERE name = N'CK_TaiKhoan_VaiTro'
+          AND parent_object_id = OBJECT_ID(N'dbo.TaiKhoan')
+          AND definition NOT LIKE N'%Admin%'
+    )
+    BEGIN
+        ALTER TABLE dbo.TaiKhoan DROP CONSTRAINT CK_TaiKhoan_VaiTro;
+        ALTER TABLE dbo.TaiKhoan ADD CONSTRAINT CK_TaiKhoan_VaiTro CHECK (VaiTro IN (N'Admin', N'Quản lý', N'Nhân viên'));
+    END
 END
 GO
 
@@ -399,15 +413,20 @@ GO
    - nhanvien02 => 123456
    ============================================================================ */
 
--- 5.1. Dữ liệu bảng TaiKhoan (4 tài khoản demo)
+-- 5.1. Dữ liệu bảng TaiKhoan (4 tài khoản demo: 1 Admin, 1 Quản lý, 2 Nhân viên)
 IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan)
 BEGIN
     INSERT INTO dbo.TaiKhoan (TenDangNhap, MatKhau, HoTen, SoDienThoai, Email, VaiTro, TrangThai)
     VALUES
-        (N'admin',      N'admin123', N'Bùi Tá Lanh',   '0905100001', N'admin@sanbongmini.vn',      N'Quản lý',   N'Hoạt động'),
+        (N'admin',      N'admin123', N'Bùi Tá Lanh',   '0905100001', N'admin@sanbongmini.vn',      N'Admin',     N'Hoạt động'),
         (N'quanly01',   N'123456',   N'Ngô Võ Quý',    '0905100002', N'quanly01@sanbongmini.vn',   N'Quản lý',   N'Hoạt động'),
-        (N'nhanvien01', N'123456',   N'Lê Văn Hùng',      '0905100003', N'nhanvien01@sanbongmini.vn', N'Nhân viên', N'Hoạt động'),
-        (N'nhanvien02', N'123456',   N'Phạm Quốc Bảo',    '0905100004', N'nhanvien02@sanbongmini.vn', N'Nhân viên', N'Hoạt động');
+        (N'nhanvien01', N'123456',   N'Lê Văn Hùng',   '0905100003', N'nhanvien01@sanbongmini.vn', N'Nhân viên', N'Hoạt động'),
+        (N'nhanvien02', N'123456',   N'Phạm Quốc Bảo', '0905100004', N'nhanvien02@sanbongmini.vn', N'Nhân viên', N'Hoạt động');
+END
+ELSE
+BEGIN
+    -- Nâng cấp tài khoản 'admin' lên đúng vai trò 'Admin' nếu đang dùng bản dữ liệu cũ
+    UPDATE dbo.TaiKhoan SET VaiTro = N'Admin' WHERE TenDangNhap = N'admin' AND VaiTro <> N'Admin';
 END
 GO
 

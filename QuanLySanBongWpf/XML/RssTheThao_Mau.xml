@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nguồn tin RSS 2.0 cục bộ kèm dữ liệu CDATA (dùng khi không có kết nối mạng) -->
+<rss version="2.0">
+  <channel>
+    <title>Thể Thao Bóng Đá — Bản tin RSS 2.0 cục bộ</title>
+    <description>Kênh tin tức bóng đá phong trào &amp; sân cỏ nhân tạo theo chuẩn Really Simple Syndication (RSS 2.0)</description>
+    <link>https://thanhnien.vn/the-thao.htm</link>
+    <language>vi-vn</language>
+    <generator>QuanLySanBong XML Studio</generator>
+    <pubDate>Fri, 18 Dec 2026 08:00:00 +0700</pubDate>
+    <item>
+      <title>Giải bóng đá sân 7 phong trào Đà Nẵng mở rộng khởi tranh cuối tuần này</title>
+      <description><![CDATA[<p>Hơn 24 đội bóng phong trào tham gia tranh tài tại cụm sân cỏ nhân tạo tiêu chuẩn 7 người. Lịch thi đấu cập nhật liên tục qua XML &amp; RSS 2.0.</p>]]></description>
+      <pubDate>Fri, 18 Dec 2026 07:45:00 +0700</pubDate>
+      <link>https://thanhnien.vn/the-thao.htm</link>
+    </item>
+    <item>
+      <title>Kinh nghiệm chọn giày đinh TF &amp; bảo dưỡng mặt cỏ nhân tạo mùa mưa</title>
+      <description><![CDATA[<p>Các chuyên gia khuyến nghị sử dụng giày đinh dăm TF bám sân tốt, giảm nguy cơ trượt ngã khi thi đấu khung giờ tối 18:00 - 21:00.</p>]]></description>
+      <pubDate>Thu, 17 Dec 2026 19:20:00 +0700</pubDate>
+      <link>https://vnexpress.net/the-thao</link>
+    </item>
+    <item>
+      <title>Ứng dụng công nghệ XML trong số hóa lịch đặt sân &amp; xuất hóa đơn XSLT</title>
+      <description><![CDATA[<p>Việc chuẩn hóa dữ liệu sân bóng theo XSD 1.0, truy vấn XPath/LINQ to XML và xuất báo cáo HTML5 bằng XSLT giúp minh bạch doanh thu và dễ tích hợp liên hệ thống.</p>]]></description>
+      <pubDate>Thu, 17 Dec 2026 14:10:00 +0700</pubDate>
+      <link>https://thanhnien.vn/rss.html</link>
+    </item>
+    <item>
+      <title>Lịch thi đấu giao hữu các câu lạc bộ bóng đá sinh viên khu vực miền Trung</title>
+      <description><![CDATA[<p>Vòng bảng diễn ra trên các sân 5 người và sân 7 người trong suốt tháng 12, áp dụng khung giờ thi đấu chuẩn 90 phút mỗi trận.</p>]]></description>
+      <pubDate>Wed, 16 Dec 2026 16:30:00 +0700</pubDate>
+      <link>https://vnexpress.net/the-thao/bong-da</link>
+    </item>
+  </channel>
+</rss>

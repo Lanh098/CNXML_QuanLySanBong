@@ -3,18 +3,24 @@ TÀI KHOẢN DEMO — ĐỒ ÁN CÔNG NGHỆ XML: QUẢN LÝ SÂN BÓNG ĐÁ (B�
 =====================================================================
 (Chỉ sử dụng cho mục đích kiểm thử và chấm bài — mật khẩu lưu dạng văn bản thường trong bảng TaiKhoan để dễ kiểm tra)
 
-1. TÀI KHOẢN QUẢN LÝ (Toàn quyền — gồm Tab Tài khoản & Phân quyền và toàn bộ XML Studio)
+1. TÀI KHOẢN ADMIN (Toàn quyền hệ thống — gồm Quản trị Tài khoản & bảng TaiKhoan.xml)
    - Tên đăng nhập : admin
    - Mật khẩu      : admin123
    - Họ tên        : Bùi Tá Lanh
-   - Vai trò       : Quản lý
+   - Vai trò       : Admin
+   - Quyền hạn     : Toàn quyền vận hành, danh mục (4/4 tab), Thống kê LINQ to XML,
+                     XML Studio đầy đủ 7/7 bảng (gồm TaiKhoan.xml, Nhập XML → SQL, DOM CRUD).
 
+2. TÀI KHOẢN QUẢN LÝ (Quản lý vận hành & Báo cáo — khóa quản trị Tài khoản)
    - Tên đăng nhập : quanly01
    - Mật khẩu      : 123456
    - Họ tên        : Ngô Võ Quý
    - Vai trò       : Quản lý
+   - Quyền hạn     : Toàn quyền đặt sân, POS, Danh mục nghiệp vụ (Sân/Khách/Dịch vụ),
+                     Thống kê & LINQ to XML, XML Studio 6/6 bảng nghiệp vụ (gồm Nhập XML → SQL, DOM CRUD).
+                     Ẩn & khóa Tab Tài khoản và bảng TaiKhoan.xml.
 
-2. TÀI KHOẢN NHÂN VIÊN (Khóa/ẩn Tab Tài khoản & Phân quyền trong Danh mục hệ thống)
+3. TÀI KHOẢN NHÂN VIÊN (Vận hành trực sân & Thu ngân — chỉ xem danh mục & XML)
    - Tên đăng nhập : nhanvien01
    - Mật khẩu      : 123456
    - Họ tên        : Lê Văn Hùng
@@ -25,4 +31,11 @@ TÀI KHOẢN DEMO — ĐỒ ÁN CÔNG NGHỆ XML: QUẢN LÝ SÂN BÓNG ĐÁ (B�
    - Họ tên        : Phạm Quốc Bảo
    - Vai trò       : Nhân viên
 
-Ghi chú: Trên màn hình Đăng nhập WPF có sẵn 3 nút chip bấm nhanh ("Bùi Tá Lanh (Admin) • admin / admin123", "Ngô Võ Quý (Quản lý) • quanly01 / 123456" và "Nhân viên • nhanvien01 / 123456") để giảng viên kiểm thử thuận tiện.
+   - Quyền hạn     : Toàn quyền Lịch & Đặt sân, Thu ngân & POS (xuất Hóa đơn XSLT),
+                     Thêm/Sửa Khách hàng (khóa Xóa). Chỉ xem Sân bóng & Dịch vụ.
+                     Ẩn & khóa Tab Tài khoản, Thống kê doanh thu & LINQ to XML, Báo cáo doanh thu XSLT.
+                     XML Studio: Xem & xuất XML 6 bảng nghiệp vụ, XPath, XSD/DTD Sandbox, XSLT sân/phiếu/hóa đơn;
+                     khóa TaiKhoan.xml, Nhập XML → SQL và sửa/xóa DOM.
+
+Ghi chú: Trên màn hình Đăng nhập WPF có sẵn 3 nút chip bấm nhanh ứng với 3 vai trò
+("Bùi Tá Lanh (Admin)", "Ngô Võ Quý (Quản lý)", "Nhân viên") để giảng viên kiểm thử phân quyền ngay lập tức.

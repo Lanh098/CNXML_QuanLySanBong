@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lược đồ XSD dùng thuộc tính xs:attribute, xs:simpleContent + xs:extension và enumeration -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:simpleType name="LoaiSanType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Sân 5 người" />
+      <xs:enumeration value="Sân 7 người" />
+      <xs:enumeration value="Sân 11 người" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="TrangThaiSanType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Sẵn sàng" />
+      <xs:enumeration value="Đang sử dụng" />
+      <xs:enumeration value="Bảo trì" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="QuanLySanBong">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="SanBong" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="TenSan">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:minLength value="1" />
+                    <xs:maxLength value="100" />
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="DonGia">
+                <xs:complexType>
+                  <xs:simpleContent>
+                    <xs:extension base="xs:positiveInteger">
+                      <xs:attribute name="donVi" type="xs:string" default="VNĐ/giờ" />
+                    </xs:extension>
+                  </xs:simpleContent>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="GhiChu" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+            <xs:attribute name="maSan" type="xs:positiveInteger" use="required" />
+            <xs:attribute name="loaiSan" type="LoaiSanType" use="required" />
+            <xs:attribute name="trangThai" type="TrangThaiSanType" default="Sẵn sàng" />
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

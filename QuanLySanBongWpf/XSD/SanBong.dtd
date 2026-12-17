@@ -1,5 +1,11 @@
+<!-- Lược đồ DTD: khai báo <!ENTITY>, <!ELEMENT>, <!ATTLIST> (ID, enum, #REQUIRED, #IMPLIED) -->
+<!ENTITY donViTien "VNĐ/giờ">
 <!ELEMENT QuanLySanBong (SanBong*)>
 <!ELEMENT SanBong (MaSan, TenSan, LoaiSan, DonGiaTheoGio, TrangThai, GhiChu?)>
+<!ATTLIST SanBong
+  ma ID #REQUIRED
+  nhom (San5 | San7 | San11) "San5"
+  noiBat CDATA #IMPLIED>
 <!ELEMENT MaSan (#PCDATA)>
 <!ELEMENT TenSan (#PCDATA)>
 <!ELEMENT LoaiSan (#PCDATA)>
