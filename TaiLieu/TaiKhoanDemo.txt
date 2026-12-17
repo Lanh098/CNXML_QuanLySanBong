@@ -1,0 +1,28 @@
+=====================================================================
+TÀI KHOẢN DEMO — ĐỒ ÁN CÔNG NGHỆ XML: QUẢN LÝ SÂN BÓNG ĐÁ (BẢN WPF)
+=====================================================================
+(Chỉ sử dụng cho mục đích kiểm thử và chấm bài — mật khẩu lưu dạng văn bản thường trong bảng TaiKhoan để dễ kiểm tra)
+
+1. TÀI KHOẢN QUẢN LÝ (Toàn quyền — gồm Tab Tài khoản & Phân quyền và toàn bộ XML Studio)
+   - Tên đăng nhập : admin
+   - Mật khẩu      : admin123
+   - Họ tên        : Bùi Tá Lanh
+   - Vai trò       : Quản lý
+
+   - Tên đăng nhập : quanly01
+   - Mật khẩu      : 123456
+   - Họ tên        : Ngô Võ Quý
+   - Vai trò       : Quản lý
+
+2. TÀI KHOẢN NHÂN VIÊN (Khóa/ẩn Tab Tài khoản & Phân quyền trong Danh mục hệ thống)
+   - Tên đăng nhập : nhanvien01
+   - Mật khẩu      : 123456
+   - Họ tên        : Lê Văn Hùng
+   - Vai trò       : Nhân viên
+
+   - Tên đăng nhập : nhanvien02
+   - Mật khẩu      : 123456
+   - Họ tên        : Phạm Quốc Bảo
+   - Vai trò       : Nhân viên
+
+Ghi chú: Trên màn hình Đăng nhập WPF có sẵn 3 nút chip bấm nhanh ("Bùi Tá Lanh (Admin) • admin / admin123", "Ngô Võ Quý (Quản lý) • quanly01 / 123456" và "Nhân viên • nhanvien01 / 123456") để giảng viên kiểm thử thuận tiện.

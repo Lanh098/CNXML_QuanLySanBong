@@ -1,0 +1,27 @@
+=== 1. AUTOMATED FUNCTIONAL & XML VERIFICATION ===
+[PASS] T01 SQL Server Connection — Connected cleanly
+[PASS] T02 Auth Login (Plain Password)
+[PASS] T03 AutoSyncXml defaults to false
+[PASS] T04 Conflict Check (sp_KiemTraTrungLichSan) — overlap=1, free=0
+[PASS] T05 sp_DatSanAnToan overlap block + clean create — createdId=36 cleaned
+[PASS] T06 SQL -> XML 7/7 WriteXml & Sync Status — 7/7 synced & XSD valid
+[PASS] T07 SQL FOR XML AUTO, ELEMENTS + XSD Valid — 8 rows, XSD errors=0
+[PASS] T08 XML -> SQL Skip / Upsert / XSD Gate Reject — skip=8, upsert=8, invalidRejected=True
+[PASS] T09 DOM Add/Edit/Delete + XPath
+[PASS] T10 XSD Error Detection + Live Sandbox Malformed Catch — SanBong_Loi errors=5, Malformed errors=1
+[PASS] T11 DTD Validation (SanBong.dtd Valid & Invalid) — ValidErr=0, InvalidErr=2
+[PASS] T12 XSLT -> 4 Real HTML5 Outputs (no <td />) — All 4 HTML5 files generated cleanly (incl. HoaDonThanhToan_HD6.html)
+[PASS] T12b Security & Integrity Guards (XXE DTD block, RSS HTTP check, Invoice guard)
+[PASS] T13 LINQ to XML == SQL 100% Parity — SQL=7,320,000 == LINQ=7,320,000, San=8, Phieu=14, TopDV=Nước tăng lực Revive (51)
+[PASS] T14 Real RSS 2.0 XML Feed — 5 articles from 'Thể thao - VnExpress RSS'
+[PASS] T17 Role Lock on XML TaiKhoan (Staff blocked) — exportBlocked=True, importBlocked=True, staffTables=6
+[PASS] T18 Unpaid Invoice Settle + Discount Cap + Manual Complete Guard — manualCompleteBlocked=True, overDiscountBlocked=True, settledOk=True
+[PASS] T19 XPath Scalar Functions (count & sum) — count=8, sum=2.620.000
+[PASS] T20 Culture-safe ParseMoney & Clean HTML5 XSLT Output — moneyOk=True, html5Ok=True
+
+=== 2. REAL WPF UI RENDERING & LIGHT/DARK SCREENSHOT CAPTURE ===
+[PASS] T15b AnalyticsView SQL Server mode switch (TongSoLuongBan fix)
+[PASS] T15 Role Lock: TabTaiKhoan hidden for Nhân viên
+[PASS] T16 Real WPF Light & Dark Screenshots Captured — 17 PNG files in C:\Users\Bùi Tá Lanh\.gemini\antigravity\brain\8d4661ac-10f1-4c66-ba80-55615ee58261\scratch\wpf_preview_audited
+
+SUMMARY: 22 PASSED, 0 FAILED
