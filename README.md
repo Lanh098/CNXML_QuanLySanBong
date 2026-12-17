@@ -35,13 +35,8 @@ CNXML_QuanLySanBong/
 │   ├── XSD/                          # 7 lược đồ XSD + SanBong.dtd
 │   └── XSLT/                         # 4 mẫu XSLT chuyển đổi sang HTML5
 ├── XML_XSD_XSLT/                     # Bộ tập trung XML, XSD, DTD, XSLT và 4 tệp HTML5 đã xuất sẵn
-├── MinhChung/
-│   ├── SoDo/                         # 5 sơ đồ BFD, DFD 0, DFD 1, ERD, Database Diagram (PNG & SVG)
-│   ├── GiaoDien/                     # Ảnh chụp giao diện WPF thực tế (Sáng & Tối)
-│   └── KiemThu/                      # Ảnh kiểm thử XML/XSD/DTD/XSLT/LINQ + Nhật ký 22/22 PASS
-└── TaiLieu/
-    ├── HuongDanSuDung.docx           # Hướng dẫn cài đặt và kiểm thử chi tiết
-    └── TaiKhoanDemo.txt              # Danh sách tài khoản đăng nhập demo
+├── TaiKhoanDemo.txt                  # Tài khoản đăng nhập demo & hướng dẫn kiểm thử nhanh
+└── README.md                         # Tài liệu tổng quan & hướng dẫn cài đặt
 ```
 
 ---
@@ -91,4 +86,4 @@ CNXML_QuanLySanBong/
 ## 5. Kết quả kiểm thử
 
 - Biên dịch **Debug & Release:** `0 lỗi, 0 cảnh báo`.
-- Bộ kiểm thử tự động toàn hệ thống ([KetQuaKiemThu_TuDong_WPF.txt](MinhChung/KiemThu/KetQuaKiemThu_TuDong_WPF.txt)): **22/22 PASS, 0 FAIL**.
+- Bộ kiểm thử tự động toàn hệ thống: **22/22 PASS, 0 FAIL** (xem nhanh danh sách tài khoản kiểm thử tại [TaiKhoanDemo.txt](TaiKhoanDemo.txt)).
