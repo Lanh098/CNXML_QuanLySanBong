@@ -121,6 +121,7 @@
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Utilities\AppPaths.cs" />
+    <Compile Include="Utilities\EdgeLauncher.cs" />
     <Compile Include="Utilities\SecurityHelper.cs" />
     <Compile Include="Utilities\SessionContext.cs" />
     <Compile Include="Utilities\AppEvents.cs" />
