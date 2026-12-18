@@ -101,7 +101,7 @@ namespace QuanLySanBongWpf.Business
         {
             if (File.Exists(htmlPath))
             {
-                Process.Start(new ProcessStartInfo { FileName = htmlPath, UseShellExecute = true });
+                EdgeLauncher.OpenInEdge(htmlPath);
             }
         }
     }

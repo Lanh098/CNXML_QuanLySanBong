@@ -235,12 +235,22 @@ namespace QuanLySanBongWpf.Views
             try
             {
                 string tbl = SelectedSyncTable;
-                var res = _syncService.XuatBangSangXml(tbl, ChkWriteSchema.IsChecked == true);
+                bool kemSchema = ChkWriteSchema.IsChecked == true;
+                var res = _syncService.XuatBangSangXml(tbl, kemSchema);
                 TxtSyncLog.Text = res.Message;
                 PreviewSyncFile(res.FilePath);
                 RefreshSyncGrid();
                 AppEvents.RaiseXmlStateChanged();
-                AppEvents.ShowToast("Xuất SQL → XML thành công", res.Message);
+
+                var filesToOpen = new List<string> { res.FilePath };
+                if (kemSchema)
+                {
+                    string autoXsd = Path.Combine(AppPaths.XmlFolder, tbl + "_AutoSchema.xsd");
+                    if (File.Exists(autoXsd)) filesToOpen.Add(autoXsd);
+                }
+                EdgeLauncher.OpenManyInEdge(filesToOpen);
+
+                AppEvents.ShowToast("Xuất SQL → XML thành công", res.Message + " Đang mở trên Microsoft Edge.");
             }
             catch (Exception ex)
             {
@@ -258,7 +268,8 @@ namespace QuanLySanBongWpf.Views
                 TxtSyncLog.Text = $"Đã xuất {results.Count} bảng ({total} bản ghi) sang thư mục XML bằng DataSet.WriteXml.";
                 RefreshSyncGrid();
                 AppEvents.RaiseXmlStateChanged();
-                AppEvents.ShowToast($"Xuất {results.Count} bảng thành công", TxtSyncLog.Text);
+                EdgeLauncher.OpenManyInEdge(results.Select(r => r.FilePath));
+                AppEvents.ShowToast($"Xuất {results.Count} bảng thành công", TxtSyncLog.Text + " Đang mở trên Microsoft Edge.");
             }
             catch (Exception ex)
             {
@@ -276,7 +287,8 @@ namespace QuanLySanBongWpf.Views
                 var xsdCheck = _xsdService.KiemTraHopLe(res.FilePath, AppPaths.GetXsdPath(tbl));
                 TxtSyncLog.Text = res.Message + (xsdCheck.IsValid ? " • Đã xác thực XSD HỢP LỆ (0 lỗi)." : $" • XSD báo {xsdCheck.Errors.Count} cảnh báo.");
                 PreviewSyncFile(res.FilePath);
-                AppEvents.ShowToast("SQL FOR XML AUTO thành công", TxtSyncLog.Text, ToastKind.Info);
+                EdgeLauncher.OpenInEdge(res.FilePath);
+                AppEvents.ShowToast("SQL FOR XML AUTO thành công", TxtSyncLog.Text + " Đang mở trên Microsoft Edge.", ToastKind.Info);
             }
             catch (Exception ex)
             {
@@ -903,7 +915,9 @@ namespace QuanLySanBongWpf.Views
                     _lastXsltHtml = File.Exists(xmlCssPath) ? File.ReadAllText(xmlCssPath) : "";
                     RenderHighlighted(RtbXsltHtmlOutput, _lastXsltHtml);
                     if (showToast)
-                        AppEvents.ShowToast("Đã nạp XML + CSS", "Nhấn 'Mở trình duyệt' để xem trình duyệt trình bày trực tiếp SanBong_Css.xml bằng SanBong.css.");
+                    {
+                        OpenLocalHttpRoute("/xml/SanBong_Css.xml", "XML + CSS");
+                    }
                     return;
                 }
 
@@ -933,7 +947,8 @@ namespace QuanLySanBongWpf.Views
                 RenderHighlighted(RtbXsltHtmlOutput, _lastXsltHtml);
                 if (showToast)
                 {
-                    AppEvents.ShowToast("Chuyển đổi XSLT → HTML thành công", $"Đã xuất '{Path.GetFileName(htmlPath)}'.");
+                    _xsltService.MoTrongTrinhDuyet(htmlPath);
+                    AppEvents.ShowToast("Chuyển đổi XSLT → HTML thành công", $"Đã xuất '{Path.GetFileName(htmlPath)}' và tự động mở trên Microsoft Edge.");
                 }
             }
             catch (Exception ex)
@@ -946,22 +961,27 @@ namespace QuanLySanBongWpf.Views
         {
             try
             {
-                _xsltService.XuatDanhSachSanBongHtml();
-                _xsltService.XuatDanhSachPhieuDatSanHtml();
+                var exported = new List<string>
+                {
+                    _xsltService.XuatDanhSachSanBongHtml(),
+                    _xsltService.XuatDanhSachPhieuDatSanHtml()
+                };
                 if (SessionContext.CanExportRevenueReport)
                 {
-                    _xsltService.XuatBaoCaoDoanhThuHtml();
+                    exported.Add(_xsltService.XuatBaoCaoDoanhThuHtml());
                 }
                 int maHd = CboXsltInvoiceId.SelectedValue != null ? Convert.ToInt32(CboXsltInvoiceId.SelectedValue) : 1;
                 string last = _xsltService.XuatHoaDonThanhToanHtml(maHd);
+                exported.Add(last);
+
                 _isCssPreviewMode = false;
                 _lastGeneratedHtmlPath = last;
                 BtnOpenHtmlBrowser.IsEnabled = true;
                 TxtXsltRightBadge.Text = "HTML5 OUTPUT";
                 _lastXsltHtml = File.ReadAllText(last);
                 RenderHighlighted(RtbXsltHtmlOutput, _lastXsltHtml);
-                int count = SessionContext.CanExportRevenueReport ? 4 : 3;
-                AppEvents.ShowToast($"Đã xuất {count} mẫu XSLT", $"Lưu tại thư mục Reports ({Path.GetFileName(last)}...).");
+                EdgeLauncher.OpenManyInEdge(exported);
+                AppEvents.ShowToast($"Đã xuất {exported.Count} mẫu XSLT", $"Lưu tại thư mục Reports và đã mở tất cả trên Microsoft Edge.");
             }
             catch (Exception ex)
             {
@@ -991,9 +1011,9 @@ namespace QuanLySanBongWpf.Views
             {
                 string baseUrl = LocalXmlHttpServer.Instance.EnsureStarted();
                 string url = baseUrl + relativeRoute;
-                TxtLocalHttpStatus.Text = $"Máy chủ HTTP cục bộ đang chạy tại {baseUrl} — Đã mở {url}";
-                Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
-                AppEvents.ShowToast($"Đã mở {label}", $"Trình duyệt đang tải {url} (không bị chặn CORS file:///).", ToastKind.Info);
+                TxtLocalHttpStatus.Text = $"Máy chủ HTTP cục bộ đang chạy tại {baseUrl} — Đã mở {url} trên Microsoft Edge";
+                EdgeLauncher.OpenInEdge(url);
+                AppEvents.ShowToast($"Đã mở {label} trên Microsoft Edge", $"Đang tải {url} (không bị chặn CORS file:///).", ToastKind.Info);
             }
             catch (Exception ex)
             {
@@ -1075,7 +1095,7 @@ namespace QuanLySanBongWpf.Views
             {
                 try
                 {
-                    Process.Start(new ProcessStartInfo { FileName = item.Link, UseShellExecute = true });
+                    EdgeLauncher.OpenInEdge(item.Link);
                 }
                 catch (Exception ex)
                 {
